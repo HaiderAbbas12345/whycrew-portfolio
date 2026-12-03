@@ -416,6 +416,21 @@ export const POSTS: BlogPost[] = [
     topics: ["SIEM & SOAR", "MSSP & White-Label"],
     cluster: "Custom SIEM & SOAR Development",
   },
+  {
+    slug: "what-is-a-soc",
+    crumb: "What Is A SOC?",
+    title: "What Is A SOC? Security Operations Center Meaning And How It Works",
+    metaTitle: "What Is A SOC? SOC Meaning In Cyber Security Explained",
+    metaDescription:
+      "SOC meaning in cyber security, explained by engineers. Follow one alert through a security operations center and see how attacks get stopped.",
+    summary:
+      "SOC meaning in cyber security, explained by engineers. Follow one alert through a security operations center and see how attacks get stopped.",
+    datePublished: "2026-12-03",
+    dateModified: "2026-12-03",
+    readTime: "11 min read",
+    topics: ["SIEM & SOAR", "MSSP & White-Label"],
+    cluster: "Custom SIEM & SOAR Development",
+  },
 ];
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
@@ -488,6 +503,7 @@ export const INTERNAL_LINKS: Record<string, string | null> = {
   "mssp-vs-soar": "/blog/mssp-vs-soar",
   "self-hosted-siem-system": "/blog/self-hosted-siem-system",
   "soc-as-a-service": "/blog/soc-as-a-service",
+  "what-is-a-soc": "/blog/what-is-a-soc",
 
   /**
    * Home page. The AI-vs-Tier-1 doc points "custom SOC platform" at the site

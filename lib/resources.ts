@@ -434,6 +434,18 @@ export const RESOURCES: Resource[] = [
     date: "2026-11-26",
   },
   {
+    id: "blog-what-is-a-soc",
+    type: "Blog",
+    topics: ["SIEM & SOAR", "MSSP & White-Label"],
+    title: "What Is A SOC? Security Operations Center Meaning And How It Works",
+    summary:
+      "SOC meaning in cyber security, explained by engineers. Follow one alert through a security operations center and see how attacks get stopped.",
+    format: "11 min read",
+    status: "live",
+    href: "/blog/what-is-a-soc",
+    date: "2026-12-03",
+  },
+  {
     id: "cs-siem-rent-to-owned-platform",
     type: "Case Study",
     topics: ["SIEM & SOAR", "Platform Ownership", "MSSP & White-Label"],
