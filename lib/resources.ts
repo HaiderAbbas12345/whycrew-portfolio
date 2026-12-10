@@ -446,6 +446,18 @@ export const RESOURCES: Resource[] = [
     date: "2026-12-03",
   },
   {
+    id: "blog-soc-as-a-service-for-mssp",
+    type: "Blog",
+    topics: ["MSSP & White-Label", "SIEM & SOAR", "Platform Ownership"],
+    title: "SOC As A Service For MSSP Explained, From Delivery Models To Real Costs",
+    summary:
+      "Every new client raises your SOC platform bill. See how SOC as a service for MSSP pricing grows and the signs it’s time to own your platform.",
+    format: "11 min read",
+    status: "live",
+    href: "/blog/soc-as-a-service-for-mssp",
+    date: "2026-12-09",
+  },
+  {
     id: "cs-siem-rent-to-owned-platform",
     type: "Case Study",
     topics: ["SIEM & SOAR", "Platform Ownership", "MSSP & White-Label"],

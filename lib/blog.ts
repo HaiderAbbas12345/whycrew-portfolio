@@ -431,6 +431,21 @@ export const POSTS: BlogPost[] = [
     topics: ["SIEM & SOAR", "MSSP & White-Label"],
     cluster: "Custom SIEM & SOAR Development",
   },
+  {
+    slug: "soc-as-a-service-for-mssp",
+    crumb: "SOC As A Service For MSSP",
+    title: "SOC As A Service For MSSP Explained, From Delivery Models To Real Costs",
+    metaTitle: "SOC As A Service For MSSP Without Rising Platform Costs",
+    metaDescription:
+      "Every new client raises your SOC platform bill. See how SOC as a service for MSSP pricing grows and the signs it’s time to own your platform.",
+    summary:
+      "Every new client raises your SOC platform bill. See how SOC as a service for MSSP pricing grows and the signs it’s time to own your platform.",
+    datePublished: "2026-12-09",
+    dateModified: "2026-12-09",
+    readTime: "11 min read",
+    topics: ["MSSP & White-Label", "SIEM & SOAR", "Platform Ownership"],
+    cluster: "Custom SIEM & SOAR Development",
+  },
 ];
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
@@ -504,6 +519,7 @@ export const INTERNAL_LINKS: Record<string, string | null> = {
   "self-hosted-siem-system": "/blog/self-hosted-siem-system",
   "soc-as-a-service": "/blog/soc-as-a-service",
   "what-is-a-soc": "/blog/what-is-a-soc",
+  "soc-as-a-service-for-mssp": "/blog/soc-as-a-service-for-mssp",
 
   /**
    * Home page. The AI-vs-Tier-1 doc points "custom SOC platform" at the site

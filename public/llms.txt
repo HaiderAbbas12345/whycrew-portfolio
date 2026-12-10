@@ -214,6 +214,7 @@ Do not send sensitive credentials, secrets, private keys, production logs, explo
 - [MDR vs MSSP](https://www.whycrew.com/blog/mdr-vs-mssp): Core technical differences.
 - [MSP vs MSSP](https://www.whycrew.com/blog/msp-vs-mssp): The difference and which one you need.
 - [MSSP vs SOC](https://www.whycrew.com/blog/mssp-vs-soc): Differences, costs, and how to choose.
+- [SOC as a Service for MSSPs](https://www.whycrew.com/blog/soc-as-a-service-for-mssp): Delivery models, multi-tenancy, data ownership, and how platform costs grow per client.
 - [MSSP vs SOAR](https://www.whycrew.com/blog/mssp-vs-soar): The difference and which one you need.
 - [MSSP Infrastructure Optimization](https://www.whycrew.com/blog/mssp-infrastructure-optimization): Cutting infrastructure cost per client without losing detection.
 
