@@ -43,6 +43,12 @@ export interface BlogPost {
   crumb: string;
   /** Author slug from lib/authors.ts; omitted means WhyCrew Engineers. */
   author?: string;
+  /**
+   * Reviewed switch. Omitted means reviewed by DEFAULT_REVIEWER (Yasir
+   * Abbas); false drops "Reviewed by" from the byline, the REVIEWED BY block
+   * and the reviewedBy schema.
+   */
+  reviewed?: boolean;
 }
 
 export const POSTS: BlogPost[] = [
@@ -196,14 +202,16 @@ export const POSTS: BlogPost[] = [
     slug: "soc-analyst-tiers-tier-1-2-3",
     crumb: "SOC Analyst Tiers",
     title:
-      "SOC Analyst Tiers Explained: Tier 1 vs. Tier 2 vs. Tier 3 (and Where AI Actually Fits)",
-    metaTitle: "SOC Tiers: Tier 1 vs. Tier 2 vs. Tier 3 Analyst Explained",
+      "SOC Tiers Explained, Tier 1 Vs Tier 2 Vs Tier 3 (L1, L2, L3) Analysts",
+    metaTitle: "SOC Tiers Explained: Tier 1, 2, 3 Analysts (L1, L2, L3)",
     metaDescription:
-      "What does a Tier 1, Tier 2, or Tier 3 SOC analyst do? A simple guide to every SOC tier, how they are different, and where AI fits in today.",
+      "What Tier 1, Tier 2 and Tier 3 (L1, L2, L3) SOC analysts do. A simple guide to every SOC tier, how they are different, and how AI is changing",
     summary:
-      "Tier 1 checks alerts and clears false alarms. Tier 2 digs into real threats and stops them. Tier 3 hunts hidden threats and leads the response to big attacks. What each tier does, how they differ, and where AI fits in today.",
+      "SOC tiers are the three hierarchical levels a Security Operations Center uses to split analyst work by task complexity, experience and responsibility. Tier 1 (L1) triages alerts, Tier 2 (L2) investigates and responds to escalated incidents, and Tier 3 (L3) leads threat hunting, malware analysis and detection engineering.",
     datePublished: "2026-09-18",
-    readTime: "10 min read",
+    // Content replaced in full on this date: the byline reads "Updated on".
+    dateModified: "2026-12-14",
+    readTime: "12 min read",
     topics: ["AI SOC Automation", "SIEM & SOAR"],
     cluster: "AI-Powered SOC Automation",
   },

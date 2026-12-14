@@ -202,7 +202,7 @@ Do not send sensitive credentials, secrets, private keys, production logs, explo
 - [AI SOC Automation Guide](https://www.whycrew.com/resources/ai-soc-automation-guide): Automating security operations without losing control.
 - [On-Premise AI SOC Automation vs. Cloud Security Copilot](https://www.whycrew.com/blog/on-premise-ai-soc-automation-vs-cloud-security-copilot): Keeping AI inference in-house.
 - [AI SOC Analyst vs. Tier-1 Analyst](https://www.whycrew.com/blog/ai-soc-analyst-vs-tier-1-analyst): What changes when AI handles first-line triage.
-- [SOC Analyst Tiers Explained](https://www.whycrew.com/blog/soc-analyst-tiers-tier-1-2-3): Tier 1, Tier 2, and Tier 3 roles.
+- [SOC Tiers Explained](https://www.whycrew.com/blog/soc-analyst-tiers-tier-1-2-3): Tier 1, Tier 2 and Tier 3 (L1, L2, L3) SOC analyst roles.
 - [SOC Analyst Burnout](https://www.whycrew.com/blog/soc-analyst-burnout): Why Tier-1 teams quit and how to fix it.
 - [What Is a SOC?](https://www.whycrew.com/blog/what-is-a-soc): Security operations center meaning, how it works, roles, tools, and metrics.
 - [What Is SOC as a Service (SOCaaS)?](https://www.whycrew.com/blog/soc-as-a-service): How it works, what it covers, costs, and trade-offs.
@@ -234,6 +234,7 @@ Do not send sensitive credentials, secrets, private keys, production logs, explo
 - [Resources](https://www.whycrew.com/resources): Guides and downloadable resources.
 - [Blog](https://www.whycrew.com/blog): Engineering guides on SIEM, SOAR, AI SOC and MSSP economics.
 - [WhyCrew Engineers](https://www.whycrew.com/author/whycrew-engineers): The engineering team behind WhyCrew's articles.
+- [Yasir Abbas](https://www.whycrew.com/author/yasir-abbas): Founder of WhyCrew, who reviews every published article for technical accuracy.
 
 ## Citation Preference
 

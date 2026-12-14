@@ -253,10 +253,10 @@ export const RESOURCES: Resource[] = [
     type: "Blog",
     topics: ["AI SOC Automation", "SIEM & SOAR"],
     title:
-      "SOC Analyst Tiers Explained: Tier 1 vs. Tier 2 vs. Tier 3 (and Where AI Actually Fits)",
+      "SOC Tiers Explained, Tier 1 Vs Tier 2 Vs Tier 3 (L1, L2, L3) Analysts",
     summary:
-      "Tier 1 checks alerts and clears false alarms. Tier 2 digs into real threats and stops them. Tier 3 hunts hidden threats and leads the response to big attacks. What each tier does, how they differ, and where AI fits in today.",
-    format: "10 min read",
+      "SOC tiers are the three hierarchical levels a Security Operations Center uses to split analyst work by task complexity, experience and responsibility. Tier 1 (L1) triages alerts, Tier 2 (L2) investigates and responds to escalated incidents, and Tier 3 (L3) leads threat hunting, malware analysis and detection engineering.",
+    format: "12 min read",
     status: "live",
     href: "/blog/soc-analyst-tiers-tier-1-2-3",
     date: "2026-09-18",

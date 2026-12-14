@@ -5,7 +5,14 @@ import { Backdrop } from "@/components/ui/backdrop";
 import { Button } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/primitives";
 import { Reveal } from "@/components/motion";
-import { DEFAULT_AUTHOR, authorBySlug, authorPath } from "@/lib/authors";
+import {
+  DEFAULT_AUTHOR,
+  authorBySlug,
+  authorPath,
+  initials,
+  reviewerOf,
+  type Author,
+} from "@/lib/authors";
 import { RATING_LABEL } from "@/lib/reviews";
 import { CTA_HREF, EXTERNAL_REL, SITE } from "@/lib/site";
 
@@ -13,8 +20,9 @@ import { CTA_HREF, EXTERNAL_REL, SITE } from "@/lib/site";
  * The one template every blog post, resource and case study renders through.
  *
  *   header   breadcrumb · h1 · standfirst · author row ("By WhyCrew
- *            Engineers", "Let's connect!", published / updated / read time)
- *            · "Summarize with" AI links
+ *            Engineers", "Let's connect!", then "Reviewed by Yasir Abbas ·
+ *            Published on / Updated on <date> · read time") · "Summarize
+ *            with" AI links
  *   left     sticky table of contents (xl and up)
  *   centre   the article, then the shell's own footer (share, bio, CTA)
  *   right    sticky call card + "Add as a preferred source on Google"
@@ -71,6 +79,7 @@ export function ArticleLayout({
   children,
   footer,
   author,
+  reviewed,
 }: {
   crumbs: { name: string; path: string }[];
   title: string;
@@ -93,8 +102,11 @@ export function ArticleLayout({
   footer: ReactNode;
   /** Author slug from lib/authors.ts; omitted means WhyCrew Engineers. */
   author?: string;
+  /** Reviewed switch; false drops "Reviewed by" from the byline. */
+  reviewed?: boolean;
 }) {
   const a = authorBySlug(author);
+  const reviewer = reviewerOf({ reviewed });
   const updated =
     dateModified && dateModified !== datePublished ? dateModified : null;
   const url = `${SITE.url}${path}`;
@@ -142,12 +154,10 @@ export function ArticleLayout({
                     aria-hidden
                     className="shrink-0"
                   >
-                    <Image
-                      src={a.avatar}
-                      alt={a.name}
-                      width={44}
-                      height={44}
-                      className="size-11 rounded-full object-cover ring-2 ring-line transition-shadow duration-300 hover:ring-accent/60"
+                    <AuthorAvatar
+                      author={a}
+                      size={44}
+                      className="size-11 ring-2 ring-line transition-shadow duration-300 hover:ring-accent/60"
                     />
                   </Link>
                   <div className="min-w-0">
@@ -171,21 +181,40 @@ export function ArticleLayout({
                         Let&rsquo;s connect! 👋
                       </a>
                     </p>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-                      <span>
-                        Published on:{" "}
-                        <time dateTime={datePublished}>
-                          {formatDate(datePublished)}
-                        </time>
-                      </span>
-                      {updated && (
+                    {/*
+                      "Reviewed by Yasir Abbas · Published on December 9,
+                      2026 · 11 min read". After a substantial update the
+                      date reads "Updated on" instead; with the reviewed
+                      switch off the "Reviewed by" part is dropped. Wraps
+                      on phones.
+                    */}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.6] text-muted">
+                      {reviewer && (
                         <>
-                          <Dot />
                           <span>
-                            Updated on:{" "}
-                            <time dateTime={updated}>{formatDate(updated)}</time>
+                            Reviewed by{" "}
+                            <Link
+                              href={authorPath(reviewer.slug)}
+                              className="font-semibold text-bright transition-colors duration-300 hover:text-accent"
+                            >
+                              {reviewer.name}
+                            </Link>
                           </span>
+                          <Dot />
                         </>
+                      )}
+                      {updated ? (
+                        <span>
+                          Updated on{" "}
+                          <time dateTime={updated}>{formatDate(updated)}</time>
+                        </span>
+                      ) : (
+                        <span>
+                          Published on{" "}
+                          <time dateTime={datePublished}>
+                            {formatDate(datePublished)}
+                          </time>
+                        </span>
                       )}
                       {notes.map((n) => (
                         <span key={n} className="contents">
@@ -248,9 +277,45 @@ export function ArticleLayout({
 }
 
 function Dot() {
+  return <span aria-hidden>·</span>;
+}
+
+/**
+ * An author's round photo, or their initials on the same circle while no
+ * photo has been supplied (a stand-in image would read as the real person).
+ */
+export function AuthorAvatar({
+  author,
+  size,
+  className = "",
+  priority,
+}: {
+  author: Author;
+  size: number;
+  /** Size and ring classes. */
+  className?: string;
+  priority?: boolean;
+}) {
+  if (author.avatar) {
+    return (
+      <Image
+        src={author.avatar}
+        alt={author.name}
+        width={size}
+        height={size}
+        priority={priority}
+        className={`shrink-0 rounded-full object-cover ${className}`}
+      />
+    );
+  }
   return (
-    <span aria-hidden className="text-line">
-      •
+    <span
+      role="img"
+      aria-label={author.name}
+      style={{ fontSize: Math.round(size * 0.34) }}
+      className={`grid shrink-0 place-items-center rounded-full bg-line font-semibold text-bright ${className}`}
+    >
+      {initials(author.name)}
     </span>
   );
 }
@@ -383,8 +448,10 @@ const ASSISTANTS: { name: string; href: (q: string) => string; icon: ReactNode }
 
 function SummarizeWith({ url }: { url: string }) {
   const prompt = `Summarize and analyze the key insights from ${url}`;
+  // Label above the icons from md up, as on the byline design, so the
+  // "Reviewed by · Published on · read time" line fits on one line beside it.
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2.5 md:flex-col md:items-end md:gap-2">
       <span className="text-[12.5px] font-medium text-muted">Summarize with</span>
       <div className="flex gap-1.5">
         {ASSISTANTS.map((a) => (
@@ -409,81 +476,112 @@ function SummarizeWith({ url }: { url: string }) {
 
 /* ------------------------------------------------ author bio */
 
-/** The bio card at the foot of every article — unchanged from the original. */
-export function AuthorBio({ author }: { author?: string }) {
+/**
+ * The WRITTEN BY card at the foot of every article, unchanged from the
+ * original, with the REVIEWED BY block on its right: a 168px column behind
+ * a 1px divider on desktop, full width under the team bio on phones.
+ */
+export function AuthorBio({
+  author,
+  reviewed,
+}: {
+  author?: string;
+  /** Reviewed switch; false hides the REVIEWED BY block. */
+  reviewed?: boolean;
+}) {
   const a = authorBySlug(author);
+  const reviewer = reviewerOf({ reviewed });
   return (
     <section
       aria-label="About the author"
       className="flex flex-col gap-7 rounded-3xl border border-line/70 bg-surface/60 p-7 sm:flex-row sm:gap-10 sm:p-10"
     >
-      <Image
-        src={a.avatar}
-        alt={a.name}
-        width={112}
-        height={112}
-        className="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-line sm:h-28 sm:w-28"
+      <AuthorAvatar
+        author={a}
+        size={112}
+        className="h-24 w-24 ring-2 ring-line sm:h-28 sm:w-28"
       />
-      <div className="min-w-0">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">
-          Written by
-        </p>
-        <p className="mt-3 text-2xl font-semibold text-bright sm:text-[1.75rem]">
-          <Link
-            href={authorPath(a.slug)}
-            rel="author"
-            className="transition-colors duration-300 hover:text-accent"
-          >
-            {a.name}
-          </Link>
-        </p>
-        <p className="mt-2 text-[15px] font-semibold text-accent">
-          {a.role}
-        </p>
-        <p className="mt-4 text-[14.5px] leading-[1.8] text-muted">
-          {a.slug === DEFAULT_AUTHOR ? (
-            <>
-              WhyCrew is an engineering firm that builds custom SIEM, SOAR, and
-              AI-powered SOC platforms, then hands full ownership over to the
-              client instead of renting it back as a subscription. The team
-              works with MSSPs and regulated operators across Europe, Saudi
-              Arabia, and North America, building in compliance for NIS2, DORA,
-              and NCA ECC/SAMA CSF from day one, with deployments typically
-              live in 12 weeks. This article was researched and written by the
-              WhyCrew engineering team.
-            </>
-          ) : (
-            a.bio
-          )}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-[14.5px] font-semibold">
-          <a
-            href={a.linkedin}
-            target="_blank"
-            rel={EXTERNAL_REL}
-            className="group inline-flex items-center gap-1.5 text-accent hover:text-accent-hi"
-          >
-            LinkedIn
-            <span
-              aria-hidden
-              className="transition-transform duration-400 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      <div className="flex min-w-0 flex-1 flex-col gap-7 md:flex-row md:gap-6">
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">
+            Written by
+          </p>
+          <p className="mt-3 text-2xl font-semibold text-bright sm:text-[1.75rem]">
+            <Link
+              href={authorPath(a.slug)}
+              rel="author"
+              className="transition-colors duration-300 hover:text-accent"
             >
-              ↗
-            </span>
-          </a>
-          <Link
-            href={authorPath(a.slug)}
-            className="group inline-flex items-center gap-1.5 text-accent hover:text-accent-hi"
-          >
-            More from our engineers
-            <span
-              aria-hidden
-              className="transition-transform duration-400 group-hover:translate-x-1"
+              {a.name}
+            </Link>
+          </p>
+          <p className="mt-2 text-[15px] font-semibold text-accent">
+            {a.role}
+          </p>
+          <p className="mt-4 text-[14.5px] leading-[1.8] text-muted">
+            {a.slug === DEFAULT_AUTHOR ? (
+              <>
+                WhyCrew is an engineering firm that builds custom SIEM, SOAR,
+                and AI-powered SOC platforms, then hands full ownership over to
+                the client instead of renting it back as a subscription. The
+                team works with MSSPs and regulated operators across Europe,
+                Saudi Arabia, and North America, building in compliance for
+                NIS2, DORA, and NCA ECC/SAMA CSF from day one, with deployments
+                typically live in 12 weeks. This article was researched and
+                written by the WhyCrew engineering team.
+              </>
+            ) : (
+              a.bio[0]
+            )}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-[14.5px] font-semibold">
+            <a
+              href={a.linkedin}
+              target="_blank"
+              rel={EXTERNAL_REL}
+              className="group inline-flex items-center gap-1.5 text-accent hover:text-accent-hi"
             >
-              →
-            </span>
-          </Link>
+              LinkedIn
+              <span
+                aria-hidden
+                className="transition-transform duration-400 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              >
+                ↗
+              </span>
+            </a>
+            <Link
+              href={authorPath(a.slug)}
+              className="group inline-flex items-center gap-1.5 text-accent hover:text-accent-hi"
+            >
+              More from our engineers
+              <span
+                aria-hidden
+                className="transition-transform duration-400 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </Link>
+          </div>
         </div>
+
+        {reviewer && (
+          <div className="flex flex-col gap-3.5 border-t border-line-soft pt-6 md:w-[168px] md:shrink-0 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">
+              Reviewed by
+            </p>
+            <Link
+              href={authorPath(reviewer.slug)}
+              className="group flex items-center gap-3 text-[15px] font-semibold text-bright transition-colors duration-300 hover:text-accent"
+            >
+              <AuthorAvatar
+                author={reviewer}
+                size={44}
+                className="size-11 ring-2 ring-line"
+              />
+              {reviewer.name}
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

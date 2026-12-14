@@ -6,7 +6,7 @@ import { breadcrumbLd, serviceLdId } from "@/lib/jsonld";
 import { breadcrumbLabel, caseStudyBySlug } from "@/lib/case-studies";
 import { CTA_HREF, ROBOTS, SITE } from "@/lib/site";
 import { ogImage, ogImageLd } from "@/lib/og";
-import { authorLd } from "@/lib/authors";
+import { articlePageLd, authorLd } from "@/lib/authors";
 
 const study = caseStudyBySlug("siem-rent-to-owned-platform")!;
 const PATH = `/case-studies/${study.slug}`;
@@ -44,7 +44,7 @@ function caseStudyLd() {
     name: study.metaTitle,
     description: study.metaDescription,
     url: `${SITE.url}${PATH}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE.url}${PATH}` },
+    mainEntityOfPage: articlePageLd(PATH, study),
     datePublished: study.datePublished,
     dateModified: study.dateModified ?? study.datePublished,
     inLanguage: "en",

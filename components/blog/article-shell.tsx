@@ -71,13 +71,14 @@ export function ArticleShell({
       notes={notes}
       toc={toc}
       author={post.author}
+      reviewed={post.reviewed}
       footer={
         <>
           {/* -------------------------------- share / feedback / byline */}
           <div className="mt-16 space-y-10 border-t border-line-soft pt-10">
             <ShareArticle url={`${SITE.url}${path}`} title={post.title} />
             <HelpfulPrompt slug={post.slug} />
-            <AuthorBio author={post.author} />
+            <AuthorBio author={post.author} reviewed={post.reviewed} />
           </div>
 
           {/* -------------------------------- closing CTA */}

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { POSTS, postPath } from "@/lib/blog";
-import { AUTHORS, authorPath, itemsByAuthor } from "@/lib/authors";
+import { AUTHORS, authorPath, itemsByAuthor, reviewedDates } from "@/lib/authors";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { SERVICES, SITE } from "@/lib/site";
@@ -106,10 +106,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.7,
     })),
-    // An author page changes when that author publishes.
+    // An author page changes when that author publishes, a reviewer's when
+    // an article they reviewed is published or updated.
     ...AUTHORS.map((a) => ({
       url: `${BASE_URL}${authorPath(a.slug)}`,
-      lastModified: newest(itemsByAuthor(a.slug).map((i) => i.datePublished)),
+      lastModified: newest(
+        a.listsArticles
+          ? itemsByAuthor(a.slug).map((i) => i.datePublished)
+          : reviewedDates(a.slug)
+      ),
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),

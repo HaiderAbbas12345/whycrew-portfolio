@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Backdrop } from "@/components/ui/backdrop";
 import { Breadcrumb } from "@/components/ui/primitives";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
-import { formatDate } from "@/components/blog/article-layout";
+import { AuthorAvatar, formatDate } from "@/components/blog/article-layout";
 import {
   AUTHORS,
   authorBySlug,
@@ -30,8 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = AUTHORS.find((x) => x.slug === slug);
   if (!a) return {};
   const path = authorPath(a.slug);
-  const title = `${a.name}, Author at WhyCrew`;
-  const description = `Articles, guides and case studies by ${a.name}, the ${a.role} at WhyCrew.`;
+  // A person's page is titled by their role ("Yasir Abbas, Founder of
+  // WhyCrew"); the team byline keeps its "Author at WhyCrew" title.
+  const title =
+    a.kind === "Person" ? `${a.name}, ${a.role}` : `${a.name}, Author at WhyCrew`;
+  const description = a.metaDescription;
   return {
     title: { absolute: title },
     description,
@@ -58,25 +61,32 @@ export default async function AuthorPage({ params }: Props) {
   if (!AUTHORS.some((a) => a.slug === slug)) notFound();
   const a = authorBySlug(slug);
   const path = authorPath(a.slug);
-  const items = itemsByAuthor(a.slug);
+  // Articles are listed only on an author page that lists them (the
+  // WhyCrew Engineers page), not on a reviewer's.
+  const items = a.listsArticles ? itemsByAuthor(a.slug) : [];
 
   const profileLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url: `${SITE.url}${path}`,
     mainEntity: {
+      // For a Person this carries jobTitle, worksFor and sameAs LinkedIn.
       ...authorLd(a.slug),
-      description: a.bio,
-      image: `${SITE.url}${a.avatar}`,
+      description: a.bio.join(" "),
+      ...(a.avatar && { image: `${SITE.url}${a.avatar}` }),
       sameAs: [a.linkedin],
-      parentOrganization: { "@id": `${SITE.url}/#organization` },
+      ...(a.kind === "Organization" && {
+        parentOrganization: { "@id": `${SITE.url}/#organization` },
+      }),
     },
-    hasPart: items.map((i) => ({
-      "@type": i.kind === "Case Study" ? "Article" : "BlogPosting",
-      headline: i.title,
-      url: `${SITE.url}${i.path}`,
-      datePublished: i.datePublished,
-    })),
+    ...(items.length > 0 && {
+      hasPart: items.map((i) => ({
+        "@type": i.kind === "Case Study" ? "Article" : "BlogPosting",
+        headline: i.title,
+        url: `${SITE.url}${i.path}`,
+        datePublished: i.datePublished,
+      })),
+    }),
   };
   const crumbs = [
     { name: "Home", path: "/" },
@@ -103,13 +113,11 @@ export default async function AuthorPage({ params }: Props) {
 
           <Reveal mount>
             <div className="flex flex-col gap-8 rounded-3xl border border-line/70 bg-surface/60 p-7 sm:flex-row sm:items-start sm:gap-10 sm:p-10">
-              <Image
-                src={a.avatar}
-                alt={a.name}
-                width={144}
-                height={144}
+              <AuthorAvatar
+                author={a}
+                size={144}
                 priority
-                className="size-28 shrink-0 rounded-full object-cover ring-2 ring-line sm:size-36"
+                className="size-28 ring-2 ring-line sm:size-36"
               />
               <div className="min-w-0 max-w-3xl">
                 <h1 className="text-3xl font-semibold leading-tight text-bright sm:text-[2.6rem]">
@@ -118,9 +126,14 @@ export default async function AuthorPage({ params }: Props) {
                 <p className="mt-2 text-[15px] font-semibold text-accent">
                   {a.role}
                 </p>
-                <p className="mt-5 text-[15px] leading-[1.8] text-body">
-                  {a.bio}
-                </p>
+                {a.bio.map((para, i) => (
+                  <p
+                    key={i}
+                    className={`${i === 0 ? "mt-5" : "mt-4"} text-[15px] leading-[1.8] text-body`}
+                  >
+                    {para}
+                  </p>
+                ))}
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
                     href={a.linkedin}
@@ -133,9 +146,11 @@ export default async function AuthorPage({ params }: Props) {
                     </svg>
                     Connect on LinkedIn
                   </a>
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-faint">
-                    {items.length} {items.length === 1 ? "article" : "articles"}
-                  </span>
+                  {a.listsArticles && (
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-faint">
+                      {items.length} {items.length === 1 ? "article" : "articles"}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -144,6 +159,7 @@ export default async function AuthorPage({ params }: Props) {
       </section>
 
       {/* ============================================ ARTICLES */}
+      {a.listsArticles && (
       <section className="relative pb-24">
         <div className="container-page">
           <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">
@@ -179,12 +195,10 @@ export default async function AuthorPage({ params }: Props) {
                       {i.summary}
                     </p>
                     <div className="mt-6 flex items-center gap-3 border-t border-line-soft pt-4">
-                      <Image
-                        src={a.avatar}
-                        alt={a.name}
-                        width={32}
-                        height={32}
-                        className="size-8 shrink-0 rounded-full object-cover ring-1 ring-line"
+                      <AuthorAvatar
+                        author={a}
+                        size={32}
+                        className="size-8 ring-1 ring-line"
                       />
                       <span className="min-w-0 text-[12.5px] leading-tight">
                         <span className="block font-semibold text-bright">{a.name}</span>
@@ -202,6 +216,8 @@ export default async function AuthorPage({ params }: Props) {
           </Stagger>
         </div>
       </section>
+      )}
+      {!a.listsArticles && <div className="pb-24" />}
     </>
   );
 }

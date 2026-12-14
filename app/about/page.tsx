@@ -196,6 +196,16 @@ export default function AboutPage() {
               we engineer platforms MSSPs and regulated enterprises own
               outright, built around how their business actually runs.
             </p>
+            <p>
+              WhyCrew was founded by{" "}
+              <Link
+                href="/author/yasir-abbas"
+                className="font-semibold text-bright underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+              >
+                Yasir Abbas
+              </Link>, who reviews every published article for technical
+              accuracy.
+            </p>
           </div>
         </div>
       </Section>

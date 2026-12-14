@@ -46,6 +46,7 @@ export function CaseStudyShell({
       readTime={study.readTime}
       toc={toc}
       author={study.author}
+      reviewed={study.reviewed}
       hero={
         <Reveal delay={0.26} mount>
           <dl className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -73,7 +74,7 @@ export function CaseStudyShell({
           <div className="mt-16 space-y-10 border-t border-line-soft pt-10">
             <ShareArticle url={`${SITE.url}${path}`} title={study.title} />
             <HelpfulPrompt slug={study.slug} />
-            <AuthorBio author={study.author} />
+            <AuthorBio author={study.author} reviewed={study.reviewed} />
           </div>
 
           {/* -------------------------------- closing CTA */}

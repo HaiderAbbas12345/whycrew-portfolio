@@ -15,7 +15,7 @@ import {
   PipelineTour,
   StorageEstimator,
 } from "./interactives";
-import { authorLd } from "@/lib/authors";
+import { articlePageLd, authorLd } from "@/lib/authors";
 
 const post = postBySlug("open-source-siem")!;
 const PATH = postPath(post);
@@ -53,7 +53,7 @@ function articleLd() {
     name: post.metaTitle,
     description: post.metaDescription,
     url: `${SITE.url}${PATH}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE.url}${PATH}` },
+    mainEntityOfPage: articlePageLd(PATH, post),
     datePublished: post.datePublished,
     dateModified: post.dateModified ?? post.datePublished,
     inLanguage: "en",

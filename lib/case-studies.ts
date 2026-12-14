@@ -39,6 +39,12 @@ export interface CaseStudy {
   metrics: CaseStudyMetric[];
   /** Author slug from lib/authors.ts; omitted means WhyCrew Engineers. */
   author?: string;
+  /**
+   * Reviewed switch. Omitted means reviewed by DEFAULT_REVIEWER (Yasir
+   * Abbas); false drops "Reviewed by" from the byline, the REVIEWED BY block
+   * and the reviewedBy schema.
+   */
+  reviewed?: boolean;
 }
 
 export const CASE_STUDIES: CaseStudy[] = [

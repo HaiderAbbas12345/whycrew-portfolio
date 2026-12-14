@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArticleShell, type TocEntry } from "@/components/blog/article-shell";
 import {
   Bullets,
   DataTable,
   Figure,
   H2,
-  H3,
+  Numbered,
   P,
-  QuickAnswer,
-  Ref,
   Strong,
 } from "@/components/blog/prose";
-import { FaqAccordion } from "@/components/ui/faq";
-import { breadcrumbLd, faqLd, type Faq } from "@/lib/jsonld";
-import { breadcrumbLabel, postBySlug } from "@/lib/blog";
-import { CTA_HREF, ROBOTS, SITE } from "@/lib/site";
+import { Button } from "@/components/ui/button";
+import { FaqAccordion, type FaqItem } from "@/components/ui/faq";
+import { breadcrumbLd, faqLd } from "@/lib/jsonld";
+import { breadcrumbLabel, postBySlug, postPath } from "@/lib/blog";
+import { ROBOTS, SITE } from "@/lib/site";
 import { ogImage, ogImageLd } from "@/lib/og";
-import { authorLd } from "@/lib/authors";
+import { articlePageLd, authorLd } from "@/lib/authors";
 
 const post = postBySlug("soc-analyst-tiers-tier-1-2-3")!;
-const PATH = `/blog/${post.slug}`;
+const PATH = postPath(post);
 
 export const metadata: Metadata = {
-  // `absolute` keeps the title exactly as specified in the content doc — the
-  // root layout's "%s | WhyCrew" template would push it past the SERP cutoff.
+  // `absolute` keeps the title exactly as specified — the root layout's
+  // "%s | WhyCrew" template would push it past the SERP cutoff.
   title: { absolute: post.metaTitle },
   description: post.metaDescription,
   alternates: { canonical: PATH },
@@ -46,129 +47,43 @@ export const metadata: Metadata = {
 };
 
 const TOC: TocEntry[] = [
-  { id: "soc-meaning", label: "What Does SOC Stand for in Cyber Security?" },
-  { id: "tier-structure", label: "What Is the SOC Tier Structure?" },
-  { id: "tier-1", label: "What Does a Tier 1 SOC Analyst Do?" },
-  { id: "tier-2", label: "What Does a Tier 2 SOC Analyst Do?" },
-  { id: "tier-3", label: "What Does a Tier 3 SOC Analyst Do?" },
-  { id: "compare", label: "How Do Tier 1, Tier 2, and Tier 3 Compare?" },
-  { id: "where-ai-fits", label: "Where Does AI Actually Fit in the SOC Tiers?" },
+  { id: "soc-meaning", label: "What Is A SOC Tier?" },
+  { id: "tier-1", label: "SOC Tier 1 (L1), The Triage Specialist" },
+  { id: "tier-2", label: "SOC Tier 2 (L2), The Incident Responder" },
+  { id: "tier-3", label: "SOC Tier 3 (L3), The Threat Hunter And Detection Engineer" },
+  { id: "compare", label: "Tier 1 Vs Tier 2 Vs Tier 3 Compared" },
+  { id: "how-an-alert-moves-through-the-tiers", label: "How An Alert Moves Through The Tiers" },
+  { id: "what-each-tier-pays-in-the-us", label: "What Each Tier Pays In The US" },
+  { id: "soc-staffing-and-tiering-models", label: "SOC Staffing And Tiering Models" },
+  { id: "where-ai-fits", label: "What SOC Automation Does At Each Tier" },
+  { id: "moving-from-tier-1-to-tier-3", label: "Moving From Tier 1 To Tier 3" },
   { id: "faq", label: "Frequently Asked Questions" },
 ];
 
-const SUMMARY_TABLE = {
-  head: ["Tier", "Role", "Experience"],
-  rows: [
-    ["Tier 1", "Alert triage", "0-2 years"],
-    ["Tier 2", "Incident response", "1-4 years"],
-    ["Tier 3", "Threat hunting & forensics", "4+ years"],
-  ],
-};
-
-const STRUCTURE_TABLE = {
-  head: ["Tier", "Nickname", "Main job", "Skill level"],
-  rows: [
-    [
-      "Tier 1",
-      "Alert Triage",
-      "Watch alerts, sort real threats from noise, send on what matters",
-      "Entry level",
-    ],
-    [
-      "Tier 2",
-      "Incident Responder",
-      "Look into alerts sent up, prove the threat, stop it",
-      "Mid-level",
-    ],
-    [
-      "Tier 3",
-      "Threat Hunter",
-      "Hunt hidden threats, run big incidents, fix defenses",
-      "Senior/expert",
-    ],
-  ],
-};
-
-/**
- * The comparison table is transposed relative to the others — the tiers are
- * the columns and the attributes are the rows — so its first header cell is
- * deliberately blank, exactly as in the content doc.
- */
-const COMPARISON_TABLE = {
-  head: ["", "Tier 1", "Tier 2", "Tier 3"],
-  rows: [
-    ["Role", "Alert triage", "Incident response", "Threat hunting & forensics"],
-    [
-      "Handoff",
-      "Sends real threats to Tier 2",
-      "Sends unsolved attacks to Tier 3",
-      "Leads the fix; no tier above",
-    ],
-    [
-      "Main question",
-      "Is this alert real?",
-      "How bad is it, and how do we stop it?",
-      "What did we miss?",
-    ],
-    ["Typical experience", "0-2 years", "1-4 years", "4+ years"],
-    ["Typical pay (US)", "~$55K-$85K", "~$85K-$130K", "~$130K-$180K+"],
-    [
-      "Works from",
-      "A fixed playbook",
-      "Playbook plus judgment",
-      "Deep digging, few fixed rules",
-    ],
-    [
-      "Volume of work",
-      "Very high (hundreds a day)",
-      "Medium (proven cases only)",
-      "Low volume, high depth",
-    ],
-    [
-      "Best fit for AI today",
-      "High, most repeat work",
-      "Medium, some steps work well",
-      "Low, needs human judgment",
-    ],
-  ],
-};
-
-const FAQS: Faq[] = [
+const FAQS: FaqItem[] = [
   {
-    q: "What is a SOC analyst?",
-    a: "A SOC analyst watches a company's systems and alerts. They catch and stop threats. The job splits into three tiers, based on skill and depth of work.",
+    q: "What Are The 3 Tiers Of A SOC?",
+    a: "Tier 1 triages incoming alerts, Tier 2 investigates and contains confirmed incidents, and Tier 3 hunts for threats, leads major incidents and writes the detection rules. Some SOCs add a Tier 4 for the SOC manager.",
   },
   {
-    q: "What's the difference between Tier 1, Tier 2, and Tier 3 SOC analysts?",
-    a: "Tier 1 sorts alerts and clears false alarms. Tier 2 checks proven threats and stops them. Tier 3 hunts hidden threats and leads the response to big incidents.",
+    q: "Are SOC Levels And SOC Tiers The Same?",
+    a: "Yes. L1, L2 and L3 (Level 1, Level 2 and Level 3) are another name for Tier 1, Tier 2 and Tier 3, and job postings use both.",
   },
   {
-    q: "Why are multiple tiers needed in a SOC instead of one team?",
-    a: "Alert volume and alert difficulty are two different problems. Splitting the work lets each tier focus. Tier 1 handles volume. Tier 2 handles proven cases. Tier 3 handles depth.",
+    q: "How Does AI Change Tier 1, Tier 2 And Tier 3 Roles?",
+    a: "Tier 1 moves from sorting raw alerts to checking the AI's verdicts. Tier 2 spends less time on correlation and more on decisions and containment. Tier 3 gets more time for hunting and detection engineering as routine searches run on their own.",
   },
   {
-    q: "How long does it take to move from Tier 1 to Tier 3?",
-    a: "About one to two years in Tier 1. Then two to three more years of hands-on response work before Tier 3. The exact time depends on team size and how much real incident work an analyst gets.",
+    q: "Can A Small Security Team Run A SOC Without Tier 1 Analysts?",
+    a: "Yes, if first-pass triage is automated and the detections are tuned, so Tier 2 analysts can work the queue directly. Without tuning, the noise lands on senior analysts and burns them out. Many small teams also use an MDR provider or MSSP for after-hours coverage.",
   },
   {
-    q: "Is Tier 1 or Tier 3 better?",
-    a: "Neither. They are different jobs at different skill levels. Tier 1 is where SOC work begins. Tier 3 is where analysts land after years of hands-on response and hunting.",
+    q: "Is Tier 1 Or Tier 3 Better?",
+    a: "Neither. They're different jobs at different career stages. Tier 1 is where most SOC careers start, and Tier 3 comes after several years of incident work.",
   },
   {
-    q: "Does AI replace Tier 1 SOC analysts?",
-    a: "Not fully. AI takes over most of the repeat alert work. It scores alerts and clears noise. But a person still checks anything odd or high-risk before it closes.",
-  },
-  {
-    q: "What is SOC threat intelligence, and which tier uses it most?",
-    a: "SOC threat intelligence is data on known attackers and their tricks. It helps spot threats faster. Tier 2 and Tier 3 use it most. Tier 2 uses it to prove and stop threats. Tier 3 uses it to hunt for ones no one has caught yet.",
-  },
-  {
-    q: "What certifications are common at each SOC tier?",
-    a: "Tier 1 analysts often hold CompTIA Security+ or CySA+. Tier 2 analysts often hold GCIH or CEH. Tier 3 analysts often hold GCFA, GCIA, or OSCP.",
-  },
-  {
-    q: "What is the typical pay for each SOC tier in the US?",
-    a: "Pay varies by city, certifications, and employer, but typical US ranges are about $55K-$85K for Tier 1, $85K-$130K for Tier 2, and $130K-$180K or more for Tier 3, with senior and principal roles going higher still.",
+    q: "Will AI Replace SOC Analysts?",
+    a: "AI takes the first pass on enrichment and scoring, so fewer people are needed for raw triage. Containment and detection work stays with humans because it needs judgment and accountability, for example deciding whether to isolate a server that runs payroll in the middle of a pay cycle.",
   },
 ];
 
@@ -181,17 +96,57 @@ function articleLd() {
     name: post.metaTitle,
     description: post.metaDescription,
     url: `${SITE.url}${PATH}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE.url}${PATH}` },
+    mainEntityOfPage: articlePageLd(PATH, post),
     datePublished: post.datePublished,
     dateModified: post.dateModified ?? post.datePublished,
-    inLanguage: "en",
+    inLanguage: "en-US",
     isPartOf: { "@id": `${SITE.url}/#website` },
     author: authorLd(post.author),
     publisher: { "@id": `${SITE.url}/#organization` },
+    about: [{ "@type": "Thing", name: "SOC tiers" }],
     image: ogImageLd(PATH),
     articleSection: post.cluster,
     keywords: post.topics.join(", "),
   };
+}
+
+/* ------------------------------------------------- page-local design blocks */
+
+/** In-body link to a site route. */
+function A({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent"
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** Inline CTA card, same frame as the other posts. */
+function CtaCard({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children: ReactNode;
+}) {
+  return (
+    <aside
+      aria-label={title}
+      className="relative mt-10 rounded-lg border border-accent/30 bg-gradient-to-br from-accent/8 via-surface/60 to-surface/60 p-6 sm:p-7"
+    >
+      <span aria-hidden className="absolute -top-px left-7 h-0.5 w-14 bg-accent" />
+      <h3 className="text-[1.4rem] font-semibold leading-tight tracking-tight text-bright">
+        {title}
+      </h3>
+      <p className="mt-3 text-[14.5px] leading-relaxed text-body">{body}</p>
+      <div className="mt-5 flex flex-wrap gap-2.5">{children}</div>
+    </aside>
+  );
 }
 
 export default function Page() {
@@ -218,308 +173,397 @@ export default function Page() {
         }}
       />
 
-      <ArticleShell
-        post={post}
-        toc={TOC}
-        cta={{
-          heading: "Explore AI-powered SOC automation",
-          body: "AI takes the repeat Tier-1 work — sorting and scoring alerts — while your analysts keep the judgment calls at Tier 2 and Tier 3. It runs inside your own infrastructure, with no outside API calls.",
-          label: "Book a Compliance Architecture Audit",
-          href: CTA_HREF,
-        }}
-      >
-        <QuickAnswer>
-          A Security Operations Center (SOC) splits its workers into three
-          tiers. Tier 1 checks alerts and clears false alarms. Tier 2 digs into
-          real threats and stops them. Tier 3 hunts hidden threats and leads the
-          response to big attacks. Today, AI does most of Tier 1&apos;s
-          repetitive work.
-        </QuickAnswer>
+      {/*
+        No closing CTA card: the article places its own three CTA cards in
+        the body, so the page doesn't end on a fourth, invented one.
+      */}
+      <ArticleShell post={post} toc={TOC}>
+        <P>
+          SOC tiers are the three hierarchical levels a Security Operations
+          Center uses to split analyst work by task complexity, experience and
+          responsibility. Tier 1 (L1) triages alerts, Tier 2 (L2) investigates
+          and responds to escalated incidents, and Tier 3 (L3) leads threat
+          hunting, malware analysis and detection engineering. SOC tiers are
+          also called SOC levels, so L1, L2 and L3 mean the same three tiers.
+        </P>
+        <P>
+          Small SOCs often combine roles, for example merging Tier 2 and Tier
+          3, and SOCs that automate first-pass triage can often run with fewer
+          Tier 1 analysts. The three-tier model is still the standard way most
+          teams organize the work.
+        </P>
 
-        <DataTable
-          caption="SOC analyst tiers by role and experience"
-          head={SUMMARY_TABLE.head}
-          rows={SUMMARY_TABLE.rows}
+        <H2 id="soc-meaning">What Is A SOC Tier?</H2>
+        <P>
+          A SOC tier is one level in a Security Operations Center&apos;s
+          analyst structure. Each tier owns a defined set of tasks, and an
+          alert or incident moves up to the next tier when it needs more skill,
+          more time or more authority than the current one has.
+        </P>
+        <P>
+          These are the abbreviations you&apos;ll see in SOC job titles and
+          org charts.
+        </P>
+        <Bullets
+          items={[
+            <>
+              <Strong>SOC</Strong> means Security Operations Center, the team
+              that monitors an organization&apos;s systems around the clock
+              and responds to threats
+            </>,
+            <>
+              <Strong>Tier 1, Tier 2, Tier 3</Strong> are the three levels of
+              analysts, from entry level to senior
+            </>,
+            <>
+              <Strong>L1, L2, L3</Strong> are short for Level 1, Level 2 and
+              Level 3, another name for the same three tiers (an &quot;L2
+              analyst&quot; is a Tier 2 analyst)
+            </>,
+            <>
+              <Strong>Tier 4</Strong> is an optional fourth level, most often
+              the SOC manager who handles hiring, training, strategy and
+              command of major incidents (a few SOCs use it for dedicated
+              engineering roles instead)
+            </>,
+          ]}
         />
-
-        <H2 id="soc-meaning">What Does SOC Stand for in Cyber Security?</H2>
+        <div id="tier-structure" className="scroll-mt-28">
+          <DataTable
+            head={["Tier", "Also called", "Main job", "Typical experience", "US base pay"]}
+            rows={[
+              ["Tier 1", "L1, triage specialist", "Sort alerts, close noise, escalate", "0 to 2 years", "about $55K to $75K"],
+              ["Tier 2", "L2, incident responder, deep-dive investigator", "Investigate, scope, contain, recover", "2 to 4 years", "about $80K to $110K"],
+              ["Tier 3", "L3, threat hunter, detection engineer, expert", "Hunt, lead major incidents, engineer detections", "4+ years", "about $110K to $145K"],
+            ]}
+          />
+        </div>
         <P>
-          SOC stands for Security Operations Center. It&apos;s the team that
-          watches your systems for threats all day and all night. Every alert
-          goes through the SOC first. So does every login, and every odd file.
+          SOC tiers aren&apos;t related to SOC 1 or SOC 2 reports. There, SOC
+          stands for System and Organization Controls, and the reports are
+          audits of a company&apos;s controls. Same three letters, different
+          meaning.
         </P>
-        <P>
-          Most SOC teams are not flat. They split into levels called tiers. Each
-          tier deals with a different kind of problem. A simple phishing email
-          might stop at Tier 1. A live ransomware attack goes straight to Tier
-          3.
-        </P>
-        <P>
-          This guide explains what a Tier 1, Tier 2, and Tier 3 SOC analyst
-          does. It also shows how the tiers differ. And it shows where AI fits
-          in today.
-        </P>
-        <P>
-          If you want to compare tools instead of jobs, see{" "}
-          <Ref to="what-is-soar">what SOAR actually does</Ref> inside a SOC.
-        </P>
-
-        <H2 id="tier-structure">What Is the SOC Tier Structure?</H2>
-        <P>
-          Picture a hospital emergency room. A triage nurse sees you first. A
-          doctor sees you next. A surgeon steps in only if things get serious. A
-          SOC works the same way. Each tier is one clear step in the path.
-        </P>
-
         <Figure
-          src="/blog/soc-analyst-tiers-tier-1-2-3/soc-analyst-tier-pyramid.png"
-          alt="SOC analyst tier pyramid showing Tier 1 alert triage, Tier 2 incident response, and Tier 3 threat hunting and forensics"
-          width={2048}
-          height={1154}
+          src="/blog/soc-analyst-tiers-tier-1-2-3/soc-analyst-tier-pyramid.webp"
+          alt="SOC tiers pyramid: Tier 1 alert triage, Tier 2 incident response, Tier 3 threat hunting and forensics, from entry to senior level"
+          width={800}
+          height={452}
         />
 
+        <H2 id="tier-1">SOC Tier 1 (L1), The Triage Specialist</H2>
+        <P>
+          A Tier 1 SOC analyst is the first person to review every security
+          alert. Tier 1 is the front door of the SOC, responsible for
+          frontline monitoring and first validation of every alert. Alerts
+          from the{" "}
+          <A href="/blog/what-is-siem">
+            SIEM (Security Information and Event Management)
+          </A>
+          , EDR (Endpoint Detection and Response), identity, email and cloud
+          security tools land in the Tier 1 queue, and the L1 analyst decides
+          whether each one needs a deeper look. In SOCs with automation, known
+          benign alerts are often enriched or closed automatically before a
+          person sees them, and high-confidence critical alerts such as
+          confirmed ransomware can go straight to Tier 2.
+        </P>
+        <P>For each alert, a Tier 1 analyst does the following.</P>
+        <Bullets
+          items={[
+            "Checks the context, such as the user, host, IP address, file hash and any past activity",
+            "Follows the playbook for that alert type",
+            "Closes false positives with a short note",
+            "Opens a ticket and escalates real threats to Tier 2 with the evidence attached",
+          ]}
+        />
+        <P>
+          Between alerts, Tier 1 in smaller SOCs often runs scheduled
+          vulnerability scans and routine reports. Larger SOCs usually hand
+          that work to a dedicated vulnerability management team.
+        </P>
+        <P>
+          Industry estimates from 2026 put false positives at about 46% of SOC
+          alerts, and suggest about 42% of alerts are never investigated at
+          all. Analyst surveys point the same way, with a large majority
+          saying most of the alerts they see aren&apos;t worth their time.
+        </P>
+        <P>
+          That noise has two sources. True false positives happen when a
+          rule&apos;s logic is wrong. Benign true positives happen when the
+          rule works but the activity is legitimate, such as an approved admin
+          task or a scheduled scan. Either way, the hard part is volume. An
+          analyst has to stay sharp through dozens of harmless alerts to catch
+          the one that matters. That repetition is a big driver of{" "}
+          <A href="/blog/soc-analyst-burnout">SOC analyst burnout</A> at this
+          tier.
+        </P>
+        <P>
+          <Strong>Common certifications</Strong> include CompTIA Security+,
+          EC-Council Certified SOC Analyst (CSA) and Blue Team Level 1 (BTL1).
+        </P>
+        <P>
+          <Strong>Skills and tools</Strong> include working comfortably in the
+          SIEM and EDR consoles, reading logs from identity, email and cloud
+          tools, and following SOAR playbooks step by step. US base pay is
+          about $55,000 to $75,000, and the usual next step is Tier 2 after 12
+          to 24 months.
+        </P>
+
+        <CtaCard
+          title="Cut Tier 1 Alert Noise Before It Burns Out Your Team"
+          body="WhyCrew builds AI SOC automation that enriches, scores and closes routine alerts inside your own infrastructure, so your analysts spend their shifts on the alerts that matter."
+        >
+          <Button href="/services/ai-powered-soc-automation">See AI SOC Automation</Button>
+        </CtaCard>
+
+        <H2 id="tier-2">SOC Tier 2 (L2), The Incident Responder</H2>
+        <P>
+          A Tier 2 SOC analyst is the deep-dive investigator who decides
+          whether an escalated alert is a real incident. An L2 analyst takes
+          the alerts Tier 1 escalates and answers two questions. Is this a
+          real incident, and how far has it spread?
+        </P>
+        <P>A Tier 2 analyst does the following.</P>
+        <Bullets
+          items={[
+            "Correlates logs across sources such as VPN, EDR, identity and email to build a timeline",
+            "Confirms the incident and scopes it by identifying the affected users, hosts and data",
+            "Checks threat intelligence on the indicators involved (IPs, domains, file hashes) to see whether they match a known attacker or campaign",
+            "Contains it by isolating machines or disabling accounts",
+            "Coordinates recovery with IT",
+            <>
+              Handles alerts that no playbook covers, and flags noisy rules and
+              gaps in the{" "}
+              <A href="/blog/soar-playbooks-explained">SOAR playbooks</A>{" "}
+              (Security Orchestration, Automation and Response) so they get
+              fixed
+            </>,
+          ]}
+        />
+        <P>
+          Anything complex or widespread goes to Tier 3, especially when the
+          evidence points to a skilled attacker who has been inside for a
+          while.
+        </P>
+        <P>
+          <Strong>Common certifications</Strong> include GIAC Certified
+          Incident Handler (GCIH) for incident handling and response, GIAC
+          Certified Intrusion Analyst (GCIA) for network traffic and intrusion
+          analysis, and CompTIA Cybersecurity Analyst (CySA+), which is aimed
+          at analysts with about four years of hands-on experience and often
+          marks the move from Tier 1 to Tier 2. GIAC certifications usually
+          come with SANS training that costs several thousand dollars, so most
+          analysts earn them through an employer&apos;s training budget.
+        </P>
+        <P>
+          <Strong>Skills and tools</Strong> include writing SIEM search
+          queries across many log sources, running containment actions in EDR
+          and identity tools, working with threat intelligence platforms and
+          reading network traffic. US base pay is about $80,000 to $110,000,
+          and the next step is Tier 3 or a dedicated incident response role
+          after two to three years.
+        </P>
+
+        <H2 id="tier-3">SOC Tier 3 (L3), The Threat Hunter And Detection Engineer</H2>
+        <P>
+          A Tier 3 SOC analyst is the senior technical authority in the SOC,
+          made up of specialists and subject-matter experts. L3 analysts
+          don&apos;t wait for alerts. They search for attackers who got past
+          existing detections.
+        </P>
+        <P>A Tier 3 analyst does the following.</P>
+        <Bullets
+          items={[
+            "Hunts threats proactively across historical logs and endpoints",
+            "Leads major incidents such as ransomware and data breaches, and reconstructs multi-stage intrusions",
+            "Performs malware analysis, reverse engineering and digital forensics",
+            "Writes and tunes the detection rules Tier 1 works from",
+            "Builds playbooks and automates repetitive work in the lower tiers",
+            "Mentors Tier 1 and Tier 2 analysts",
+          ]}
+        />
+        <P>
+          Detection engineering is the part with the widest impact. One
+          well-tuned rule written at Tier 3 can remove a whole category of
+          false positives from the Tier 1 queue. In larger SOCs it&apos;s
+          becoming a separate role.
+        </P>
+        <P>
+          <Strong>Common certifications</Strong> include GIAC Certified
+          Forensic Analyst (GCFA) for forensics and threat hunting, and GIAC
+          Reverse Engineering Malware (GREM) for malware analysis.
+        </P>
+        <P>
+          <Strong>Skills and tools</Strong> include writing and testing
+          detection rules, scripting (most often in Python), memory and disk
+          forensics, malware analysis in a sandbox, and hunting across months
+          of historical data. US base pay is about $110,000 to $145,000, and
+          the next step is a specialist lead, detection engineering or SOC
+          management role.
+        </P>
+
+        <H2 id="compare">Tier 1 Vs Tier 2 Vs Tier 3 Compared</H2>
+        <P>
+          The three tiers differ most in what triggers their work and how much
+          authority they have to act on it.
+        </P>
+        {/* The first header cell is blank, exactly as in the article. */}
         <DataTable
-          caption="SOC tier structure by nickname, main job and skill level"
-          head={STRUCTURE_TABLE.head}
-          rows={STRUCTURE_TABLE.rows}
+          head={["", "Tier 1 (L1)", "Tier 2 (L2)", "Tier 3 (L3)"]}
+          rows={[
+            ["Work starts with", "A new alert in the queue", "An escalation from Tier 1", "A hunt hypothesis or a major incident"],
+            ["Authority to act", "Close or escalate", "Isolate hosts, disable accounts, start recovery", "Lead the response and change detections"],
+            ["Investigation depth", "Minutes per alert, one alert at a time", "Hours per incident, across many log sources", "Days or weeks, across months of data"],
+            ["Main tools", "SIEM queue, EDR console, playbooks", "SIEM search, EDR, identity tools, threat intel", "Forensics tools, sandboxes, detection rule code"],
+            ["Typical experience", "0 to 2 years", "2 to 4 years", "4+ years"],
+          ]}
         />
         <P>
-          <Strong>Takeaway:</Strong> almost every SOC uses this same three-step
-          path. It works for a five-person team. It works for a 200-person MSSP
-          floor too.
+          The handoff between Tier 1 and Tier 2 is the line most people ask
+          about. Tier 1 decides whether an alert is real, using the playbook
+          and the context around it. Tier 2 decides what to do about it, which
+          means scoping the incident and taking containment actions that
+          affect users and systems.
         </P>
 
-        <H2 id="tier-1">What Does a Tier 1 SOC Analyst Do?</H2>
-        <P>
-          A Tier 1 SOC analyst is the first person to see an alert. This is the
-          entry-level job. It&apos;s where most people start in cybersecurity.
-        </P>
-        <Bullets
-          items={[
-            <>
-              <Strong>Core task:</Strong> Watch for alerts and sort them
-            </>,
-            <>
-              <Strong>Handoff:</Strong> Sends real threats up to Tier 2, with
-              notes on what they found
-            </>,
-            <>
-              <Strong>Common certifications:</Strong> CompTIA Security+, CySA+
-            </>,
-            <>
-              <Strong>Typical pay (US):</Strong> about $55K-$85K a year
-            </>,
-          ]}
-        />
-        <P>A Tier 1 shift is built around:</P>
-        <Bullets
-          items={[
-            "Watching the alert queue as new alerts come in from the SIEM",
-            "Checking each alert: is this normal, or worth a second look?",
-            "Closing out false alarms most alerts turn out to be nothing",
-            "Writing up real threats and sending them to Tier 2",
-            "Following a fixed set of steps, called a playbook, for common alerts",
-          ]}
-        />
-        <P>
-          The hard part of this job is not the threats. It&apos;s the sheer
-          number of alerts. A mid-size company can get thousands of alerts a
-          day. Almost all of them are noise. A Tier 1 analyst must move fast.
-          They can&apos;t miss the one alert that matters.
-        </P>
-        <P>
-          This is also the tier with the most burnout. Staring at the same
-          alerts for eight hours a day wears people down fast. This &ldquo;alert
-          fatigue&rdquo; is a big reason SOC teams turn to automation here
-          first.
-        </P>
-        <P>
-          <Strong>Takeaway:</Strong> Tier 1 is high-volume, rule-based work.
-          That&apos;s why it&apos;s the easiest tier to help with better tools.
-        </P>
-
-        <H2 id="tier-2">What Does a Tier 2 SOC Analyst Do?</H2>
-        <P>
-          So what&apos;s the difference between Tier 1 and Tier 2? Tier 1 sorts.
-          Tier 2 digs in.
-        </P>
-        <Bullets
-          items={[
-            <>
-              <Strong>Core task:</Strong> Deep digging and stopping the threat
-            </>,
-            <>
-              <Strong>Handoff:</Strong> Sends hard or unsolved attacks up to
-              Tier 3
-            </>,
-            <>
-              <Strong>Common certifications:</Strong> GCIH (GIAC Certified
-              Incident Handler), CEH (Certified Ethical Hacker)
-            </>,
-            <>
-              <Strong>Typical pay (US):</Strong> about $85K-$130K a year
-            </>,
-          ]}
-        />
-        <P>Once an alert is proven real, a Tier 2 SOC analyst takes over:</P>
-        <Bullets
-          items={[
-            "Checking logs to see where the threat came from",
-            "Proving whether it's a real incident, and how bad it is",
-            "Starting containment: cutting off an infected machine, or shutting a bad account",
-            "Leading a full response across every system it touched",
-            "Handling alerts that don't fit a known pattern, ones Tier 1's playbook can't solve",
-          ]}
-        />
-        <P>
-          In short, Tier 2 answers one question: &ldquo;How bad is this, and how
-          do we stop it right now?&rdquo; This role needs more skill than Tier
-          1. It usually takes a year or more of hands-on work. It also takes a
-          real feel for how attacks unfold, step by step.
-        </P>
-        <P>
-          <Strong>Takeaway:</Strong> Tier 2 turns a proven alert into a closed
-          case. It&apos;s the step between &ldquo;this is real&rdquo; and
-          &ldquo;this is handled.&rdquo;
-        </P>
-
-        <H2 id="tier-3">What Does a Tier 3 SOC Analyst Do?</H2>
-        <P>
-          A Tier 3 SOC analyst holds the top role in the SOC. They do not wait
-          for alerts. They go looking for trouble before it shows up on a
-          screen.
-        </P>
-        <Bullets
-          items={[
-            <>
-              <Strong>Core task:</Strong> Hunt threats and run deep analysis
-            </>,
-            <>
-              <Strong>Handoff:</Strong> Leads the fix-up and hardening work
-              after a big incident
-            </>,
-            <>
-              <Strong>Common certifications:</Strong> GCFA (GIAC Certified
-              Forensic Analyst), GCIA (GIAC Certified Intrusion Analyst), OSCP
-              (Offensive Security Certified Professional)
-            </>,
-            <>
-              <Strong>Typical pay (US):</Strong> about $130K-$180K a year, more
-              for senior or principal roles
-            </>,
-          ]}
-        />
-        <P>Core Tier 3 work includes:</P>
-        <Bullets
-          items={[
-            <>
-              <Strong>Threat hunting:</Strong> searching the network for
-              attackers who slipped past every rule and filter
-            </>,
-            "Leading the response to big incidents: breaches, ransomware, targeted attacks",
-            "Digital forensics: figuring out exactly what happened, when, and how",
-            "Building the detection rules that Tier 1 and Tier 2 rely on each day",
-            "Acting as the top point of contact when no one else can solve it",
-          ]}
-        />
-        <P>
-          Tier 3 analysts bring years of hands-on incident work. They also know
-          how specific hacker groups and their tricks really work.
-        </P>
-        <P>
-          <Strong>Takeaway:</Strong> Tier 3 is where defense stops reacting and
-          starts hunting. It hunts for threats Tier 1 and Tier 2 have not seen
-          yet.
-        </P>
-
-        <H2 id="compare">How Do Tier 1, Tier 2, and Tier 3 Compare?</H2>
-        <P>Here is what Tier 1, Tier 2, and Tier 3 mean, side by side:</P>
-
+        <H2 id="how-an-alert-moves-through-the-tiers">How An Alert Moves Through The Tiers</H2>
         <Figure
-          src="/blog/soc-analyst-tiers-tier-1-2-3/soc-alert-escalation-flow.png"
-          alt="Diagram showing how a security alert escalates from Tier 1 triage to Tier 2 investigation to Tier 3 threat hunting and response"
-          width={2048}
-          height={941}
+          src="/blog/soc-analyst-tiers-tier-1-2-3/soc-alert-escalation-flow.webp"
+          alt="SOC alert escalation flow: SIEM alert to Tier 1 triage, Tier 2 investigation and containment, then Tier 3 threat hunting and response"
+          width={800}
+          height={368}
+        />
+        <P>
+          Take an &quot;impossible travel&quot; alert, where one account signs
+          in from Chicago and, 12 minutes later, from Bucharest.
+        </P>
+        <Numbered
+          items={[
+            "Tier 1 checks the identity provider's sign-in logs. Did the second login come through the corporate VPN, did it pass MFA, and from which device and app? It came from an unknown IP in a new browser session, so L1 escalates with both sign-ins, the IPs, the timestamps and the device details.",
+            "Tier 2 finds a new mailbox forwarding rule created minutes after the second login, which confirms the compromise. Because an attacker holding a stolen session token can survive a password reset, L2 resets the password and also revokes all sessions and refresh tokens, then removes any MFA method the attacker registered. Next, L2 checks for new OAuth app consents, mailbox delegations and hidden inbox rules that move or delete messages. Finally, L2 reviews which incoming emails were forwarded out while the rule was active, who received mail sent from the account, and whether the same IP or device shows up in other accounts' sign-ins.",
+            "Tier 3 steps in when the evidence points to a wider campaign, for example phishing sent from the compromised mailbox to other staff, suspicious app consents across the tenant, or signs of movement into other systems. Afterward, L3 adds a detection for \"forwarding rule created soon after a risky sign-in\" so the next case is caught earlier.",
+          ]}
         />
 
-        <DataTable
-          caption="Tier 1, Tier 2 and Tier 3 SOC analysts compared"
-          head={COMPARISON_TABLE.head}
-          rows={COMPARISON_TABLE.rows}
-        />
-
-        <H3>Is Tier 1 or Tier 3 Better?</H3>
+        <H2 id="what-each-tier-pays-in-the-us">What Each Tier Pays In The US</H2>
         <P>
-          Neither is &ldquo;better.&rdquo; They are different jobs at different
-          skill levels. This is not a ranking. Tier 1 is where most SOC careers
-          start. Tier 3 is where that hands-on time leads, years later. If the
-          real question is &ldquo;which tier should a growing SOC fund
-          first,&rdquo; the answer is usually Tier 1. That&apos;s where alert
-          volume piles up fastest. It&apos;s also where better tools pay off the
-          most.
+          US base pay in 2026 is about $55,000 to $75,000 for Tier 1, $80,000
+          to $110,000 for Tier 2, and $110,000 to $145,000 for Tier 3. These
+          are SOC-specific market ranges. The national median for all
+          information security analysts is higher ($129,180 in May 2025)
+          because that category also covers more senior security roles beyond
+          shift-based SOC work.
+        </P>
+        <P>
+          High-cost metros such as San Jose, San Francisco and Seattle pay
+          more, roughly $65,000 to $90,000 for Tier 1, $90,000 to $125,000 for
+          Tier 2, and $125,000 to $165,000 for Tier 3. In the Washington area,
+          an active TS/SCI clearance adds about $15,000 to $30,000 to a SOC
+          offer on top of the regular local rate.
         </P>
 
-        <H2 id="where-ai-fits">
-          Where Does AI Actually Fit in the SOC Tiers?
-        </H2>
-        <P>
-          AI is not replacing the tier setup. It&apos;s cutting down how much of
-          Tier 1&apos;s work a human must do by hand.
-        </P>
+        <H2 id="soc-staffing-and-tiering-models">SOC Staffing And Tiering Models</H2>
+        <P>SOC tiers form a pyramid.</P>
         <Bullets
           items={[
-            <>
-              <Strong>Tier 1:</Strong> This is where AI helps the most today.
-              Sorting and scoring alerts is repetitive, rule-based work exactly
-              what AI is good at. AI steps in first, ahead of any human review.
-              Cutting the noise here also eases the alert fatigue behind Tier 1
-              burnout.
-            </>,
-            <>
-              <Strong>Tier 2:</Strong> AI helps here too. It pulls logs, links
-              events, and drafts a report. But a person still decides on the fix
-              and next steps.
-            </>,
-            <>
-              <Strong>Tier 3:</Strong> Still almost fully human. Threat hunting
-              and forensics need judgment and gut feel. AI can&apos;t fully
-              match that yet.
-            </>,
+            "About one Tier 2 analyst for every three to five Tier 1 analysts, with one to four the most common starting point",
+            "About one Tier 3 analyst for every three to four Tier 2 analysts in SOCs with an active hunting program",
           ]}
         />
         <P>
-          In real use, AI-powered SOC automation has cut Tier-1 alert work by
-          about 70-80%. The exact number depends on your alert volume and your
-          current tools. See how{" "}
-          <Ref to="ai-soc-automation-services">AI SOC automation</Ref> works for
-          the full picture, or read{" "}
-          <Ref to="on-premise-ai-soc-automation">
-            why on-premise beats a cloud security copilot
-          </Ref>{" "}
-          for how this runs fully inside your own infrastructure, with zero
-          outside API calls.
+          Those ratios describe larger SOCs. A full in-house pyramid at those
+          ratios (one Tier 3, three to four Tier 2, twelve to twenty Tier 1)
+          runs to roughly 16 to 25 analysts.
         </P>
         <P>
-          Should AI fully replace a Tier-1 analyst? That&apos;s a different
-          question. We answer it with real numbers in{" "}
-          {/*
-            The colon closes up against </Ref> deliberately. On its own line
-            JSX joins it to the link with a space, which renders "Analyst :
-            What Actually Changes" — a space the content doc does not have.
-          */}
-          <Ref to="ai-soc-analyst-vs-tier-1-analyst">
-            AI SOC Analyst vs. Traditional Tier-1 Analyst
-          </Ref>: What Actually Changes.
+          Round-the-clock coverage is where the numbers climb. A seat staffed
+          24/7 covers 168 hours a week, which is 4.2 full-time analysts on
+          paper. Once holidays, sick leave and training are covered, most
+          organizations budget about five full-time people per seat, and a
+          real 24/7 SOC needs at least eight to ten analysts in total.
         </P>
         <P>
-          <Strong>Takeaway:</Strong> AI does the front-line work today (Tier 1).
-          It helps in the middle (Tier 2). It stays hands-off at the back (Tier
-          3).
+          In a SOC of eight to ten people, that usually means five or six Tier
+          1 analysts sharing one seat staffed around the clock, plus two to
+          four Tier 2 analysts working day shifts with on-call cover. Many
+          smaller SOCs skip an in-house Tier 3 and cover it through a retainer
+          with an incident response firm or an MDR provider, often alongside
+          an <A href="/blog/what-is-an-mssp">MSSP</A> for monitoring.
+        </P>
+
+        <CtaCard
+          title="Running A SOC For Clients? Own The Platform Behind It"
+          body="We help MSSPs build their own multi-tenant SIEM and SOC platform for a one-time project fee, then hand over full ownership. No subscriptions and no vendor lock-in as your client list grows."
+        >
+          <Button href="/services/mssp-engineering-partner">Talk To An MSSP Engineer</Button>
+        </CtaCard>
+
+        <H2 id="where-ai-fits">What SOC Automation Does At Each Tier</H2>
+        <P>
+          Automation takes over the repetitive parts of every tier, but the
+          decisions stay with people. This is how the work splits in a SOC
+          with AI triage and SOAR in place.
+        </P>
+        <DataTable
+          head={["Tier", "Work automation takes over", "Work that stays human"]}
+          rows={[
+            ["Tier 1", "Enriching alerts with user, host and threat intel context, removing duplicates, scoring, and closing known benign alerts", "Checking the AI's verdicts on edge cases, escalating, and flagging rules that keep misfiring"],
+            ["Tier 2", "Correlating logs across sources, building a draft timeline, pulling related alerts and past incidents, preparing containment actions for approval, and drafting the incident summary", "Confirming the incident and its scope, approving containment that affects users or systems, coordinating recovery, and handling cases no playbook covers"],
+            ["Tier 3", "Running scheduled hunts, searching past data for newly reported indicators, testing detection rules against history, and producing reports", "Forming hunt ideas, leading major incidents, malware analysis and forensics, and writing new detections"],
+          ]}
+        />
+        <P>
+          Tier 2 automation is where the most time comes back. Correlation and
+          timeline building take the longest part of an investigation, and a
+          well-built SOAR setup does both before the analyst opens the case.
+          Containment should stay one click away rather than fully automatic,
+          because isolating the wrong server or locking an executive out
+          mid-deal costs more than a few minutes of waiting for approval.
+        </P>
+        <P>
+          The model itself is changing shape. Industry estimates suggest
+          roughly 30% of organizations already use alternatives such as
+          pod-based teams, where a small group owns its systems end to end.
+          The &quot;tierless SOC&quot; goes further. An{" "}
+          <A href="/blog/what-is-ai-soc">AI SOC</A> does the first-pass
+          triage, and analysts are organized by specialty (detection
+          engineering, threat hunting, incident response) instead of
+          seniority.
+        </P>
+        <P>
+          Tier 1 changes the most. With{" "}
+          <A href="/services/ai-powered-soc-automation">AI SOC automation</A>{" "}
+          handling enrichment and scoring, L1 analysts review the AI&apos;s
+          decisions on edge cases instead of sorting raw alerts. The practical
+          gap between an AI SOC analyst and a Tier 1 analyst comes down to who
+          makes the first call on an alert and who checks it.
+        </P>
+        <P>
+          <Strong>Our view</Strong> is to flatten the tiers only after the
+          detections are tuned. In a SOC with a noisy SIEM, removing Tier 1
+          just moves the noise to your most expensive analysts.
+        </P>
+
+        <CtaCard
+          title="Planning To Flatten Your SOC Tiers?"
+          body="Talk to a WhyCrew engineer about your SIEM and detection setup first. We build custom SIEM platforms that you own outright."
+        >
+          <Button href="/contact">Talk To An Engineer</Button>
+        </CtaCard>
+
+        <H2 id="moving-from-tier-1-to-tier-3">Moving From Tier 1 To Tier 3</H2>
+        <P>
+          Most analysts spend 12 to 24 months in Tier 1 and two to three years
+          in Tier 2, so they reach Tier 3 after three to five years in the
+          field. Job postings for Tier 3 roles usually ask for four or more
+          years, which is the figure in the table above. After Tier 2, the
+          path splits into threat hunting, forensics, detection engineering or
+          SOC leadership.
         </P>
 
         <H2 id="faq">Frequently Asked Questions</H2>
         <div className="mt-6">
-          <FaqAccordion faqs={FAQS} />
+          <FaqAccordion faqs={FAQS} columns={1} />
         </div>
       </ArticleShell>
     </>

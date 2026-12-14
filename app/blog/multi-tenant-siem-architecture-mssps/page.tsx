@@ -17,7 +17,7 @@ import { breadcrumbLd, faqLd, type Faq } from "@/lib/jsonld";
 import { breadcrumbLabel, postBySlug } from "@/lib/blog";
 import { CTA_HREF, ROBOTS, SITE } from "@/lib/site";
 import { ogImage, ogImageLd } from "@/lib/og";
-import { authorLd } from "@/lib/authors";
+import { articlePageLd, authorLd } from "@/lib/authors";
 
 const post = postBySlug("multi-tenant-siem-architecture-mssps")!;
 const PATH = `/blog/${post.slug}`;
@@ -147,7 +147,7 @@ function articleLd() {
     name: post.metaTitle,
     description: post.metaDescription,
     url: `${SITE.url}${PATH}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE.url}${PATH}` },
+    mainEntityOfPage: articlePageLd(PATH, post),
     datePublished: post.datePublished,
     dateModified: post.dateModified ?? post.datePublished,
     inLanguage: "en",
