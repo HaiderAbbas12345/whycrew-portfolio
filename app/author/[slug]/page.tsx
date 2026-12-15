@@ -2,8 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactForm } from "@/components/contact-form";
 import { Backdrop } from "@/components/ui/backdrop";
-import { Breadcrumb } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import {
+  Breadcrumb,
+  Card,
+  CheckList,
+  Eyebrow,
+  Heading,
+  Section,
+} from "@/components/ui/primitives";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { AuthorAvatar, formatDate } from "@/components/blog/article-layout";
 import {
@@ -15,7 +24,14 @@ import {
 } from "@/lib/authors";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { ogImage } from "@/lib/og";
-import { EXTERNAL_REL, ROBOTS, SITE } from "@/lib/site";
+import { CTA_HREF, EXTERNAL_REL, ROBOTS, SITE } from "@/lib/site";
+
+/** What a visitor gets from the contact section on a person's page. */
+const NEXT_STEPS = [
+  "A reply from a WhyCrew engineer within one business day",
+  "A free 20-minute call with an engineer, no pitch deck",
+  "A fixed-price estimate before any work starts",
+];
 
 export const dynamicParams = false;
 
@@ -217,7 +233,40 @@ export default async function AuthorPage({ params }: Props) {
         </div>
       </section>
       )}
-      {!a.listsArticles && <div className="pb-24" />}
+      {/* ============================================ CONTACT */}
+      {!a.listsArticles && (
+        <Section id="contact" className="border-t border-line/40 bg-ink/40">
+          <Backdrop variant="section" />
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+            <div>
+              <Eyebrow>Work with WhyCrew</Eyebrow>
+              <Heading sub={`Planning a SIEM, SOAR or AI SOC build, or weighing what to own and what to rent? Send ${a.name.split(" ")[0]}'s team the details and an engineer will come back with a clear next step.`}>
+                Have a security platform question?
+              </Heading>
+              <Reveal className="mt-10">
+                <Card className="p-7" interactive={false}>
+                  <h3 className="text-[15px] font-semibold text-bright">
+                    What happens next
+                  </h3>
+                  <div className="mt-5">
+                    <CheckList items={NEXT_STEPS} />
+                  </div>
+                </Card>
+              </Reveal>
+              <Reveal delay={0.05} className="mt-8 flex flex-wrap items-center gap-3">
+                <Button href={CTA_HREF}>Book a Call</Button>
+                <Button href={a.linkedin} variant="ghost">
+                  Message on LinkedIn
+                </Button>
+              </Reveal>
+            </div>
+
+            <Reveal delay={0.1} className="min-w-0">
+              <ContactForm />
+            </Reveal>
+          </div>
+        </Section>
+      )}
     </>
   );
 }

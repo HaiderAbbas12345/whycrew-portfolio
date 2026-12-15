@@ -146,8 +146,19 @@ export function ArticleLayout({
 
             <Reveal delay={0.18} mount>
               <div className="mt-8 flex flex-col gap-5 border-y border-line-soft py-5 md:flex-row md:items-center md:justify-between">
-                {/* author */}
-                <div className="flex items-center gap-3.5">
+                {/*
+                  Two rows sharing one 44px left column, so the reviewer
+                  line sits directly under the author's logo:
+
+                    [logo]  By WhyCrew Engineers  [Let's connect!]
+                            Updated on December 14, 2026 · 28 min read
+                    [ ✓  ]  Reviewed by Yasir Abbas, Founder of WhyCrew
+
+                  After a substantial update the date reads "Updated on"
+                  instead of "Published on"; with the reviewed switch off
+                  the second row is dropped. Wraps on phones.
+                */}
+                <div className="grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3">
                   <Link
                     href={authorPath(a.slug)}
                     tabIndex={-1}
@@ -181,28 +192,7 @@ export function ArticleLayout({
                         Let&rsquo;s connect! 👋
                       </a>
                     </p>
-                    {/*
-                      "Reviewed by Yasir Abbas · Published on December 9,
-                      2026 · 11 min read". After a substantial update the
-                      date reads "Updated on" instead; with the reviewed
-                      switch off the "Reviewed by" part is dropped. Wraps
-                      on phones.
-                    */}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.6] text-muted">
-                      {reviewer && (
-                        <>
-                          <span>
-                            Reviewed by{" "}
-                            <Link
-                              href={authorPath(reviewer.slug)}
-                              className="font-semibold text-bright transition-colors duration-300 hover:text-accent"
-                            >
-                              {reviewer.name}
-                            </Link>
-                          </span>
-                          <Dot />
-                        </>
-                      )}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.6] text-muted">
                       {updated ? (
                         <span>
                           Updated on{" "}
@@ -226,6 +216,41 @@ export function ArticleLayout({
                       <span>{readTime}</span>
                     </p>
                   </div>
+
+                  {reviewer && (
+                    <>
+                      <span
+                        aria-hidden
+                        className="grid size-11 place-items-center"
+                      >
+                        <span className="grid size-7 place-items-center rounded-full border border-accent/40 bg-accent/10 text-accent">
+                          <svg
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            className="size-3.5"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </span>
+                      </span>
+                      <p className="min-w-0 text-[13px] leading-[1.6] text-muted">
+                        Reviewed by{" "}
+                        <Link
+                          href={authorPath(reviewer.slug)}
+                          className="font-semibold text-bright underline-offset-4 transition-colors duration-300 hover:text-accent hover:underline"
+                        >
+                          {reviewer.name}
+                        </Link>
+                        {reviewer.role && (
+                          <span className="text-faint">, {reviewer.role}</span>
+                        )}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <SummarizeWith url={url} />
