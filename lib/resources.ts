@@ -131,13 +131,13 @@ export const RESOURCES: Resource[] = [
     id: "blog-siem-cost-licensing-vs-custom-built",
     type: "Blog",
     topics: ["SIEM & SOAR", "Platform Ownership"],
-    title: "SIEM Cost And Pricing In 2026: What You'll Actually Pay",
+    title: "SIEM Cost And Pricing In 2027, What You'll Actually Pay",
     summary:
-      "SIEM cost runs $30K to $200K a year for small businesses and $1M+ for enterprises. Compare 2026 prices from 13 vendors and managed SIEM monthly costs.",
-    format: "25 min read",
+      "SIEM cost runs $1,000 to $5,000 a month for small teams before staff. Compare Sentinel, Splunk, Elastic and 10 more, plus managed SIEM and 3-year TCO.",
+    format: "28 min read",
     status: "live",
     href: "/blog/siem-cost-licensing-vs-custom-built",
-    date: "2026-11-11",
+    date: "2026-12-14",
   },
   {
     id: "blog-open-source-vs-custom-built-siem",

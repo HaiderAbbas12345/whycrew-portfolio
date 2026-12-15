@@ -7,14 +7,13 @@ import {
   DataTable,
   H2,
   H3,
-  Lead,
   Numbered,
   P,
   Strong,
 } from "@/components/blog/prose";
 import { Button } from "@/components/ui/button";
-import { FaqAccordion } from "@/components/ui/faq";
-import { breadcrumbLd, faqLd, type Faq } from "@/lib/jsonld";
+import { FaqAccordion, type FaqItem } from "@/components/ui/faq";
+import { breadcrumbLd, faqLd } from "@/lib/jsonld";
 import { breadcrumbLabel, postBySlug, postPath } from "@/lib/blog";
 import { ROBOTS, SITE } from "@/lib/site";
 import { ogImage, ogImageLd } from "@/lib/og";
@@ -50,38 +49,43 @@ export const metadata: Metadata = {
 
 const TOC: TocEntry[] = [
   { id: "quick-answer", label: "How Much Does A SIEM Cost?" },
-  { id: "calculator", label: "Calculate Your Own SIEM Cost" },
-  { id: "by-size", label: "What Small, Mid-Size And Large Companies Pay For A SIEM" },
-  { id: "pricing-models", label: "How SIEM Vendors Charge You" },
-  { id: "vendor-prices", label: "What Top SIEM Vendors Charge In 2026" },
-  { id: "included", label: "What's Included In The Price And What Costs Extra" },
+  { id: "calculator", label: "SIEM Cost Calculator" },
+  { id: "by-size", label: "SIEM Cost By Company Size" },
+  { id: "pricing-models", label: "SIEM Pricing Models" },
+  { id: "vendor-prices", label: "SIEM Pricing Comparison By Vendor" },
+  { id: "included", label: "What's Included In SIEM Base Pricing And What Costs Extra" },
   { id: "cost-drivers", label: "What Makes Your SIEM Bill Go Up?" },
-  { id: "tco", label: "The Full Cost Of Running A SIEM, Beyond The License" },
+  { id: "tco", label: "SIEM Total Cost Of Ownership" },
   { id: "worth-it", label: "Is A SIEM Worth The Cost?" },
   { id: "pricing-fit", label: "Which Pricing Model Fits Your Company?" },
-  { id: "managed-siem-pricing", label: "How Much Does A Managed SIEM Pricing?" },
-  { id: "budgeting", label: "How To Budget For A Managed SIEM Service" },
+  { id: "managed-siem-pricing", label: "Managed SIEM Pricing" },
+  { id: "budgeting", label: "How To Budget For Managed SIEM" },
   { id: "owning", label: "When Owning Your SIEM Costs Less" },
-  { id: "reduce-cost", label: "How To Lower Your SIEM Bill Without Losing Visibility" },
-  { id: "faq", label: "Frequently Asked Questions About SIEM Pricing" },
+  { id: "reduce-cost", label: "How To Reduce SIEM Costs Without Losing Visibility" },
+  { id: "faq", label: "FAQs" },
 ];
 
-const FAQS: Faq[] = [
+const FAQS: FaqItem[] = [
   {
     q: "Is SIEM Billed Monthly Or Yearly?",
-    a: "It depends on the vendor. Cloud SIEMs usually bill usage every month, but many charge less if you commit for a year. Datadog Cloud SIEM, for example, lists $5 per GB analyzed on annual billing and $7.50 per GB on demand. Self-hosted licenses such as Graylog Enterprise are sold per year. Managed SIEM providers bill a monthly fee, usually on a fixed-term contract.",
+    a: "It depends on the vendor. Cloud SIEMs usually bill usage every month, but many charge less if you commit for a year. Self-hosted licenses such as Graylog Enterprise are sold per year, and managed SIEM providers bill a monthly fee on a fixed-term contract.",
   },
   {
     q: "Do Managed SIEM Providers Charge For Data Overages?",
-    a: "Many do. Per-GB and hybrid contracts usually include a log allowance, and anything above it is billed at an overage rate. Before you sign, ask three things: the overage price per GB, whether a spike during an incident counts against you, and whether usage is measured each month or averaged over the year. Averaging over the year is almost always cheaper for you.",
+    a: "Many do. Per-GB and hybrid contracts usually include a log allowance and bill anything above it at an overage rate. Usage averaged over the year is almost always cheaper for you than usage measured each month, so ask which one the contract uses.",
   },
   {
     q: "Can You Lower Your SIEM Bill After You Sign?",
-    a: "On pay-as-you-go plans, yes. Filter out noisy logs and the next invoice drops. Committed plans are harder to change, because a commitment tier usually can't be reduced for at least a month and annual licenses stay fixed until renewal. Measure your real log volume during a trial before you commit, not after.",
+    a: "On pay-as-you-go plans, yes. Filter out noisy logs and the next invoice drops. Committed plans are harder to change, because a commitment tier usually can't be reduced for at least a month and annual licenses stay fixed until renewal, so measure your real log volume during a trial before you commit.",
   },
   {
     q: "Does A Managed SOC Cost More Than Managed SIEM?",
-    a: "Usually, because it covers more. Managed SIEM is mainly the platform plus alert monitoring, and it typically runs $5,000 to $15,000 a month for a mid-market company. A managed SOC adds incident response, threat hunting and often endpoint detection, so quotes for the same company tend to be higher. Compare what each provider is allowed to do during an incident, not just the service name.",
+    a: "Usually, because it covers more. Managed SIEM is mainly the platform plus alert monitoring, at $5,000 to $15,000 a month for a typical mid-market company. A managed SOC, often sold as SOC as a service, adds incident response, threat hunting and often endpoint detection, so quotes for the same company tend to be higher.",
+    aNode: (
+      <>
+        Usually, because it covers more. Managed SIEM is mainly the platform plus alert monitoring, at $5,000 to $15,000 a month for a typical mid-market company. A managed SOC, often sold as <A href="/blog/soc-as-a-service">SOC as a service</A>, adds incident response, threat hunting and often endpoint detection, so quotes for the same company tend to be higher.
+      </>
+    ),
   },
 ];
 
@@ -104,6 +108,21 @@ function articleLd() {
     image: ogImageLd(PATH),
     articleSection: post.cluster,
     keywords: post.topics.join(", "),
+  };
+}
+
+/** The calculator, as a free tool, mirrors the content doc's WebApplication schema. */
+function calculatorLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "SIEM Cost Calculator",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Any",
+    url: `${SITE.url}${PATH}#calculator`,
+    description:
+      "Estimate annual SIEM cost across cloud per-GB, low-cost per-GB, per-employee and managed SIEM pricing models, with and without in-house analysts.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
 }
 
@@ -133,19 +152,17 @@ function Formula() {
 }
 
 function CtaCard({
-  label,
   title,
   body,
   children,
 }: {
-  label: string;
   title: string;
   body: string;
   children: ReactNode;
 }) {
   return (
     <aside
-      aria-label={label}
+      aria-label={title}
       className="relative mt-10 rounded-lg border border-accent/30 bg-gradient-to-br from-accent/8 via-surface/60 to-surface/60 p-6 sm:p-7"
     >
       <span aria-hidden className="absolute -top-px left-7 h-0.5 w-14 bg-accent" />
@@ -173,6 +190,10 @@ export default function Page() {
       />
       <script
         type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorLd()) }}
+      />
+      <script
+        type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbLd([
@@ -184,285 +205,319 @@ export default function Page() {
         }}
       />
 
-      <ArticleShell
-        post={post}
-        toc={TOC}
-        notes={["Prices checked November 2026"]}
-      >
-        <Lead>
-          SIEM cost in 2026 runs about $30,000 to $200,000 a year for a small
-          business, $150,000 to $800,000 for a mid-market organization and $1
-          million to $5 million+ for an enterprise, including the staff to run
-          it. Cloud SIEM list prices range from $0.09 to $5.95 per GB of logs
-          ingested, and a managed SIEM service typically costs $3,000 to
-          $15,000 a month for small and mid-size businesses.
-        </Lead>
+      <ArticleShell post={post} toc={TOC}>
+        <div className="relative overflow-hidden rounded-lg border border-accent/25 bg-accent/6 p-6 sm:p-7 [&>p:first-child]:mt-0">
+          <P>
+            SIEM cost runs about $1,000 to $5,000 a month for a small
+            team&apos;s self-service platform license, $5,000 to $25,000 a
+            month for a mid-market company and $15,000 or more a month for
+            an enterprise, before staff. Add the people who run it and the
+            total usually lands at 2 to 7 times the platform fee, or about
+            $30,000 to $200,000 a year for a small business, $150,000 to
+            $800,000 for mid-market and $1 million to $5 million or more
+            for an enterprise.
+          </P>
+          <P>
+            Cloud SIEM list prices run from about $0.50 to $5.95 per GB of
+            logs ingested at typical volumes, and a managed SIEM service
+            typically costs $3,000 to $15,000 a month for small and
+            mid-size businesses.
+          </P>
+        </div>
         <P>
-          Most SIEM quotes show one number the license. The real cost also
-          includes storage, deployment and the people who watch the alerts,
-          and together those lines usually add up to more than the license
-          itself.
+          A <A href="/blog/what-is-siem">SIEM (security information and event management)</A> platform collects, stores and analyzes security logs so a team can spot threats and prove compliance.
         </P>
         <P>
-          A{" "}
-          <A href="/blog/what-is-siem">
-            SIEM (security information and event management)
-          </A>{" "}
-          platform collects, stores and analyzes security logs so a team can
-          detect threats, investigate incidents and pass audits.
-        </P>
-        <P>
-          Last updated November 11, 2026. Every price below comes from the
-          vendor&apos;s own pricing page or its AWS Marketplace listing. SIEM
-          vendors change their billing meters often, so many prices still
-          quoted online are out of date.
+          Every vendor price below is a list price taken from the
+          vendor&apos;s own pricing page or its cloud marketplace listing
+          in November 2026, which makes these the rates to budget against
+          for 2027. Vendors can change list prices at any time, so check
+          the date on any quote you sign. Size ranges, managed service
+          rates and hidden-cost estimates are our own estimates, and each
+          one is labeled where it appears.
         </P>
 
-        {/* ------------------------------------------------------------ 1 */}
         <H2 id="quick-answer">How Much Does A SIEM Cost?</H2>
         <P>
-          Those totals are built from a few unit costs that show up on almost
-          every SIEM quote:
-        </P>
-        <DataTable
-          head={["Question", "Short answer (2026, USD)", "Basis"]}
-          rows={[
-            [
-              "SIEM cost per GB",
-              "$0.09 to $5.95 per GB ingested",
-              "Vendor pricing pages and AWS Marketplace listings, Nov 2026",
-            ],
-            [
-              "SIEM cost per employee",
-              "$12 to $21 per employee a month",
-              "Vendor pricing pages, Nov 2026",
-            ],
-            [
-              "Cost of one security analyst",
-              "$129,180 median salary; about $185,000 with benefits",
-              "U.S. Bureau of Labor Statistics, May 2025",
-            ],
-          ]}
-        />
-
-        {/* ------------------------------------------------------------ 2 */}
-        <H2 id="calculator">Calculate Your Own SIEM Cost</H2>
-        <P>
-          We built this because nearly every pricing question we get comes
-          down to five inputs: how many GB a day, how long you keep logs
-          searchable, how many employees, how many endpoints, and who&apos;s
-          watching the alerts.
-        </P>
-        <P>
-          Enter yours, and you&apos;ll see an annual estimate for four common
-          pricing models side by side, with and without the cost of your own
-          analysts. It uses the same vendor list prices and BLS analyst pay we
-          quote below. Treat the result as a budgeting range, not a quote.
-        </P>
-        <SiemCostCalculator />
-
-        <H3>What A 300-Person Company Would Pay At 50 GB A Day</H3>
-        <P>
-          We priced one example company: 300 employees, 50 GB of logs a day,
-          90 days searchable. We priced the platform alone, then added two
-          in-house analysts at about $184,500 each fully loaded.
+          These unit costs show up on almost every SIEM quote.
         </P>
         <DataTable
           head={[
-            "Option (list price, Nov 2026)",
+            "Cost line",
+            "Current range (USD)",
+            "Basis",
+          ]}
+          rows={[
+            [
+              "Cloud SIEM per GB ingested",
+              "$0.50 to $5.95 per GB at typical volumes, falling below $0.10 only above 60,000 GB a month",
+              "Vendor list prices",
+            ],
+            [
+              "Per-user or per-employee SIEM license",
+              "$12 to $21 per user a month",
+              "Vendor list prices",
+            ],
+            [
+              "Managed SIEM per endpoint",
+              "$8 to $45 per endpoint a month",
+              "Published managed SOC rate ranges",
+            ],
+            [
+              "One security analyst",
+              "$129,180 median salary, about $184,500 with benefits",
+              "US government pay data, May 2025",
+            ],
+            [
+              "Total cost versus platform fee",
+              "2 to 7 times the platform fee for most teams",
+              "Our calculations below",
+            ],
+          ]}
+        />
+        <P>
+          The multiplier swings with staffing. A small team on a modest
+          platform might spend twice the license in total, while a
+          300-person company paying for two analysts can spend six or
+          seven times the platform fee.
+        </P>
+
+        <H2 id="calculator">SIEM Cost Calculator</H2>
+        <P>
+          Nearly every pricing question we get comes down to five inputs.
+          How many GB a day, how long you keep logs searchable, how many
+          employees, how many endpoints and who watches the alerts.
+        </P>
+        <P>
+          Enter yours to see an annual estimate for four common pricing
+          models side by side, with and without your own analysts. Treat
+          the result as a budgeting range, not a quote.
+        </P>
+        <SiemCostCalculator />
+        <H3>What A 300-Person Company Would Pay At 50 GB A Day</H3>
+        <P>
+          We priced one example company with 300 employees, 50 GB of logs
+          a day and 90 days searchable. The table shows the platform
+          alone, then the same platform with two in-house analysts at
+          about $184,500 each fully loaded.
+        </P>
+        <DataTable
+          head={[
+            "Option (list price, November 2026)",
             "Platform per year",
             "With 2 analysts",
           ]}
           rows={[
             [
-              "Elastic Security Serverless, Complete ($0.11/GB ingest + $0.019/GB-month kept)",
-              "$3,034",
-              "$372,119",
+              "Elastic Security Serverless, Complete ($0.60 per GB ingested in the first volume tier plus $0.04 per GB-month kept)",
+              "$12,960",
+              "$382,046",
             ],
             [
-              "Splunk Enterprise term license, self-managed ($961.40 per GB/day a year; license only)",
+              "Splunk Enterprise term license, self-managed ($961.40 per GB/day a year, license only)",
               "$48,070",
               "$417,156",
             ],
             [
-              "Per-employee SIEM at $16/employee/month (Blumira Respond)",
+              "Per-employee SIEM at $16 per employee a month (Blumira Respond)",
               "$57,600",
               "$426,686",
             ],
             [
-              "Microsoft Sentinel, 50 GB promotional commitment tier ($161.25/day)",
+              "Microsoft Sentinel, 50 GB promotional commitment tier ($161.25 a day, sign-up closes December 31, 2026)",
               "$58,856",
               "$427,942",
             ],
             [
-              "Microsoft Sentinel, pay-as-you-go ($4.30/GB, East US)",
+              "Microsoft Sentinel, pay-as-you-go ($4.30 per GB, East US)",
               "$78,475",
               "$447,561",
             ],
             [
-              "Datadog Cloud SIEM ($5/GB analyzed, annual billing)",
+              "Datadog Cloud SIEM ($5 per GB analyzed, annual billing)",
               "$91,250",
               "$460,336",
             ],
             [
-              "CrowdStrike Falcon Next-Gen SIEM ($5.95/GB, pay-as-you-go)",
+              "CrowdStrike Falcon Next-Gen SIEM ($5.95 per GB, pay-as-you-go)",
               "$108,588",
               "$477,673",
             ],
           ]}
         />
         <P>
-          The most expensive platform costs about 36 times the cheapest. Add
-          two analysts and every option lands between $372,000 and $478,000.
-          For most teams, the staffing decision moves the budget far more than
-          the vendor decision does.
+          The most expensive platform costs about eight times the
+          cheapest. Add two analysts and every option lands between
+          $382,000 and $478,000. For most teams, the staffing decision
+          moves the budget far more than the vendor decision does.
         </P>
         <P>
-          Keep in mind that the cheapest per-GB rate leaves more detection
-          engineering to you, and the analyst column only covers business
-          hours. Round-the-clock coverage changes the math completely, as the
+          The cheapest per-GB rate also leaves more detection engineering
+          to you, and two analysts only cover business hours.
+          Round-the-clock coverage changes the math completely, as the
           staffing section below shows.
         </P>
-
-        <H3>What You&apos;ll Pay Per Month At 5, 20, 50 And 100 GB A Day</H3>
+        <H3>Monthly Platform Cost At 5, 20, 50 And 100 GB A Day</H3>
         <P>
-          Most small and mid-size teams send somewhere between 5 and 50 GB of
-          logs a day. The table shows the monthly platform cost at each
-          volume, based on vendor list prices for a 30-day month.
+          These are monthly platform costs at list price for a 30-day
+          month.
         </P>
         <DataTable
           head={[
             "Daily log volume",
-            "Elastic Security Serverless, Complete (ingest only)",
+            "Elastic Security Serverless, Complete (ingest only, tiered)",
             "Microsoft Sentinel, pay-as-you-go",
             "Microsoft Sentinel, commitment tier",
             "Datadog Cloud SIEM",
             "CrowdStrike Falcon Next-Gen SIEM",
           ]}
           rows={[
-            ["5 GB", "$17", "$645", "Not offered below 50 GB", "$750", "$893"],
-            ["20 GB", "$66", "$2,580", "Not offered below 50 GB", "$3,000", "$3,570"],
-            ["50 GB", "$165", "$6,450", "$4,838 (promotional tier)", "$7,500", "$8,925"],
-            ["100 GB", "$330", "$12,900", "$8,880", "$15,000", "$17,850"],
+            [
+              "5 GB",
+              "$90",
+              "$645",
+              "Not offered below 50 GB",
+              "$750",
+              "$893",
+            ],
+            [
+              "20 GB",
+              "$360",
+              "$2,580",
+              "Not offered below 50 GB",
+              "$3,000",
+              "$3,570",
+            ],
+            [
+              "50 GB",
+              "$900",
+              "$6,450",
+              "$4,838 (promotional tier, sign-up closes December 31, 2026)",
+              "$7,500",
+              "$8,925",
+            ],
+            [
+              "100 GB",
+              "$1,485",
+              "$12,900",
+              "$8,880",
+              "$15,000",
+              "$17,850",
+            ],
           ]}
         />
         <P>
-          Commitment discounts only start at 50 GB a day, so smaller teams pay
-          the full pay-as-you-go rate. The cheapest column also leaves out
+          Below 50 GB a day there&apos;s no commitment discount, so
+          smaller teams pay the full rate. The Elastic column leaves out
           retention charges, so it isn&apos;t a like-for-like total.
         </P>
         <P>
-          Don&apos;t estimate your volume from headcount. Two companies with
-          the same number of staff can log very different amounts, depending
-          on their firewalls and cloud workloads. Some cloud SIEMs offer a free
-          trial long enough to measure it (one major vendor offers 31 days at
-          up to 10 GB a day), so run your real sources through one and price
-          what you actually measure.
+          Don&apos;t estimate your volume from headcount. Two companies
+          with the same staff can log very different amounts depending on
+          their firewalls and cloud workloads. Microsoft Sentinel&apos;s
+          free trial covers 31 days at up to 10 GB a day, which is long
+          enough to run your real sources through it and price what you
+          measure.
         </P>
 
-        {/* ------------------------------------------------------------ 3 */}
-        <H2 id="by-size">
-          What Small, Mid-Size And Large Companies Pay For A SIEM
-        </H2>
+        <H2 id="by-size">SIEM Cost By Company Size</H2>
         <P>
-          SIEM cost scales with two things: how much log data you produce and
-          whether you staff the platform yourself. These ranges are WhyCrew
-          estimates for US organizations in 2026, built from current vendor
-          list prices and BLS analyst pay.
+          SIEM cost scales with two things, how much log data you produce
+          and whether you staff the platform yourself. These are our
+          estimates for US organizations, built from current vendor list
+          prices and US analyst pay.
         </P>
         <DataTable
           head={[
             "Organization size",
             "Typical log volume",
-            "SIEM platform only (per year)",
-            "All-in with your own staff (per year)",
+            "Platform only, per month",
+            "Platform only, per year",
+            "All-in with your own staff, per year",
           ]}
           rows={[
             [
               "Small business (under 250 employees, under 100 endpoints)",
-              "5 to 25 GB/day",
-              "$15,000 to $60,000",
+              "5 to 25 GB a day",
+              "$1,000 to $5,000",
+              "$12,000 to $60,000",
               "$30,000 to $200,000",
             ],
             [
               "Mid-market (250 to 1,000 employees)",
-              "25 to 200 GB/day",
+              "25 to 200 GB a day",
+              "$5,000 to $25,000",
               "$60,000 to $300,000",
               "$150,000 to $800,000",
             ],
             [
               "Enterprise (1,000 to 10,000 employees)",
-              "200 GB to 1 TB/day",
-              "$300,000 to $2.5M",
-              "$1M to $5M+",
+              "200 GB to 1 TB a day",
+              "$15,000 to $180,000",
+              "$190,000 to $2.2 million",
+              "$1 million to $5 million or more",
             ],
             [
               "Large enterprise or MSSP (10,000+ endpoints or many tenants)",
-              "1 TB+/day",
-              "$1M+",
-              "$3M+",
+              "1 TB a day or more",
+              "$75,000 or more",
+              "$900,000 or more",
+              "$3 million or more",
             ],
           ]}
         />
         <P>
-          &quot;Platform only&quot; is what the vendor charges (license or
-          consumption, plus storage), assuming you already have people to run
-          it. &quot;All-in&quot; adds those people at US market pay. The low
-          end assumes a small team working business hours; the high end
-          assumes someone is watching 24/7.
+          &quot;Platform only&quot; is what the vendor charges for the
+          license or consumption plus storage, assuming you already have
+          people to run it. &quot;All-in&quot; adds those people at US
+          market pay. The low end assumes a small team working business
+          hours, and the high end assumes someone watches the alerts 24/7.
         </P>
 
-        {/* ------------------------------------------------------------ 4 */}
-        <H2 id="pricing-models">How SIEM Vendors Charge You</H2>
+        <H2 id="pricing-models">SIEM Pricing Models</H2>
         <P>
-          SIEM vendors bill on at least nine different meters: GB ingested, GB
-          analyzed, GB/day capacity, scans, events per second, servers,
-          assets, employees and agents. Managed SIEM providers usually wrap one
-          of these in a monthly service fee.
-        </P>
-        <P>
-          For each one, ask what makes the bill go up. With per-GB it&apos;s
-          your logs. With per-asset it&apos;s your devices. With per-employee
-          it&apos;s your headcount. Pick the meter that grows slowest in your
-          business.
+          SIEM vendors bill on at least nine meters, and open-source tools
+          add a tenth option with no license at all. For each model, ask
+          what makes the bill go up, then pick the meter that grows
+          slowest in your business.
         </P>
         <DataTable
           head={[
             "Pricing model",
             "What you pay for",
-            "Example price (Nov 2026)",
+            "Example price (November 2026)",
             "Predictability",
           ]}
           rows={[
             [
               "Per GB ingested",
               "Each GB of logs sent to the SIEM",
-              "$0.09/GB (Elastic Essentials) to $5.95/GB (CrowdStrike)",
-              "Low: rises with log growth",
+              "$0.50 per GB (Elastic Essentials, first volume tier) to $5.95 per GB (CrowdStrike)",
+              "Low, rises with log growth",
             ],
             [
               "Per GB analyzed",
               "Each GB the detection engine processes",
-              "$5/GB, annual billing (Datadog Cloud SIEM)",
+              "$5 per GB on annual billing (Datadog Cloud SIEM)",
               "Low to medium",
             ],
             [
               "GB/day capacity",
               "A license for a daily volume ceiling",
-              "Graylog Enterprise from $15,000/year at 10 GB/day; Splunk Enterprise at $961 per GB/day a year in the 50 to 99 GB band",
-              "Medium: overage risk at peaks",
+              "Graylog Enterprise from $15,000 a year at 10 GB a day, Splunk Enterprise $961 per GB/day a year in the 50 to 99 GB band",
+              "Medium, with overage risk at peaks",
             ],
             [
               "Scans or credits",
-              "$0 to ingest; you pay when you search",
+              "Nothing to ingest, you pay when you search",
               "Sumo Logic Flex (no public dollar rate)",
-              "Medium: depends on how often you query",
+              "Medium, depends on how often you query",
             ],
             [
               "Events per second plus flows",
               "Sustained event and network flow throughput",
-              "IBM QRadar usage model, by quote",
-              "Medium: spikes during incidents",
+              "IBM QRadar usage model, $12,074 a year for 500 EPS and 10,000 flows per minute on AWS Marketplace",
+              "Medium, spikes during incidents",
             ],
             [
               "Per server",
@@ -473,91 +528,113 @@ export default function Page() {
             [
               "Per asset",
               "Each monitored device",
-              "Rapid7 Incident Command, by quote",
+              "Rapid7 Incident Command, from $70.40 per asset a year (Essentials, 251+ assets, AWS Marketplace)",
               "High",
             ],
             [
               "Per employee",
               "Headcount, with data volume off the meter",
-              "$12 to $21/employee/month (Blumira)",
+              "$12 to $21 per employee a month (Blumira)",
               "High",
             ],
             [
               "Per agent tier",
               "A band of monitored agents",
-              "Wazuh Cloud from $571/month for up to 100 agents",
+              "Wazuh Cloud from $571 a month for up to 100 agents",
               "High within the tier",
+            ],
+            [
+              "Open source, self-hosted",
+              "No license, you pay for servers, storage and engineers",
+              "$0 license, see the estimate below",
+              "Medium, depends on your team",
             ],
           ]}
         />
-
         <H3>Paying Per GB Of Logs</H3>
         <P>
-          Per-GB pricing charges you for every gigabyte of logs the SIEM takes
-          in. It&apos;s the most common model, and it&apos;s behind most of the
+          Per-GB pricing charges for every gigabyte the SIEM takes in.
+          It&apos;s the most common model and the one behind most of the
           surprise invoices we see.
         </P>
         <P>
-          Pay-as-you-go rates are the highest. Commitment tiers, where you
-          reserve a daily volume, cut the effective rate as volume grows. On
-          one large cloud SIEM, the rate falls from $4.30 per GB pay-as-you-go
-          to $2.96 at 100 GB a day and $2.48 at 1,000 GB, a saving of up to
-          52%. Most commitments can&apos;t be downgraded for at least a month.
+          Commitment tiers, where you reserve a daily volume, cut the
+          effective rate as volume grows. On Microsoft Sentinel the rate
+          falls from $4.30 per GB on pay-as-you-go to $2.96 at 100 GB a
+          day, $2.48 at 1,000 GB (42% less) and about $2.05 at the largest
+          50,000 GB tier, which is where Microsoft&apos;s advertised
+          saving of up to 52% comes from.
         </P>
         <P>
-          Log volume rarely grows in a straight line. Turn on a new firewall,
-          move a workload to the cloud or have one bad week with an incident,
-          and ingestion can jump overnight. Your budget, set 12 months earlier,
-          doesn&apos;t move with it.
+          Log volume rarely grows in a straight line. Turn on a new
+          firewall, move a workload to the cloud or have one bad week with
+          an incident, and ingestion can jump overnight. A budget set 12
+          months earlier doesn&apos;t move with it.
         </P>
-
         <H3>Paying By Event Rate Or Server Count</H3>
         <P>
-          Throughput licensing counts events per second (EPS), and sometimes
-          network flows per minute (FPM). Server-based licensing counts every
-          physical, virtual and cloud server instead and lets you ingest
-          unlimited log events. Some on-premises SIEMs still offer perpetual
-          licenses alongside subscriptions.
+          Throughput licensing counts events per second (EPS), and
+          sometimes network flows per minute. Server-based licensing
+          counts every physical, virtual and cloud server instead and lets
+          you ingest unlimited events.
         </P>
         <P>
-          EPS works fine in stable environments. But during an incident, a
-          flood of events from noisy sources can push you past your licensed
-          rate at exactly the moment you can least afford a throttled SIEM.
-          Server-based licensing removes that risk and replaces it with a
-          server count you have to keep accurate.
+          EPS works in stable environments. During an incident, though, a
+          flood of events can push you past your licensed rate at exactly
+          the moment you can least afford a throttled SIEM. Server-based
+          licensing removes that risk and replaces it with a server count
+          you have to keep accurate.
+        </P>
+        <H3>SIEM With Flat-Rate Or Unlimited Ingestion Pricing</H3>
+        <P>
+          Several pricing models take log volume off the bill, which makes
+          them the most predictable choice when your logs are noisy or
+          growing fast.
+        </P>
+        <Bullets
+          items={[
+            "Per user or per employee pricing. Blumira charges $12 to $21 per employee a month with unlimited data ingestion, so a chatty firewall doesn't change the invoice.",
+            "Per data source pricing. Huntress Managed SIEM bills per data source each month, with an overage only if pooled volume passes 10 GB per source.",
+            "Per asset or per server pricing. Rapid7 Incident Command prices by monitored asset, and IBM QRadar's server-based model counts physical, virtual and cloud servers and allows unlimited log events.",
+            "A platform you own. A custom-built SIEM has no per-GB license at all after the build, and you pay only for infrastructure and people.",
+          ]}
+        />
+        <P>
+          Flat pricing shifts the risk rather than removing it. Headcount,
+          asset or source counts still grow, and a flat plan can cost more
+          than per-GB pricing when your logs are light.
+        </P>
+        <H3>Paying Only When You Search</H3>
+        <P>
+          Pay-per-search models charge little or nothing to ingest and
+          bill when you query. They reward teams that search selectively,
+          so model your hunting volume before you sign one.
+        </P>
+        <H3>Is There A Free SIEM?</H3>
+        <P>
+          Yes, <A href="/blog/open-source-siem">open-source SIEM</A> tools such as Wazuh, Graylog Open and Security Onion cost nothing to license. You pay for the infrastructure and for the engineers who keep it patched and tuned. Blumira also offers a free cloud SIEM edition with unlimited users and data, up to three cloud integrations and 14 days of log retention, which is too short for most compliance rules.
+        </P>
+        <P>
+          Here&apos;s our rough estimate for a self-hosted setup at 50 GB
+          a day with 90 days searchable. That&apos;s about 4.5 TB of raw
+          logs, or roughly 9 TB of disk with one replica, which costs
+          around $720 a month at typical cloud block-storage rates. Add
+          three to four servers and the infrastructure comes to roughly
+          $1,500 to $2,500 a month. Half to one engineer at about $184,500
+          fully loaded brings the total to roughly $110,000 to $215,000 a
+          year.
+        </P>
+        <P>
+          So &quot;free&quot; usually costs about the same as a commercial per-employee SIEM once you count the people. It makes sense when you already have the engineering skill, or when you want full control over where data lives, which is the case a <A href="/blog/self-hosted-siem-system">self-hosted SIEM</A> is built for.
         </P>
 
-        <H3>Paying Per Device Or Per Employee</H3>
+        <H2 id="vendor-prices">SIEM Pricing Comparison By Vendor</H2>
         <P>
-          Asset pricing charges a flat rate per monitored device, so the bill
-          follows your infrastructure rather than your logs. Asset-priced SIEMs
-          usually come in tiers and rarely show dollar prices.
-        </P>
-        <P>
-          Employee pricing takes data volume off the meter entirely. For a
-          small company with chatty firewalls and a modest headcount, this is
-          often the most predictable bill you can get.
-        </P>
-
-        <H3>Paying Only When You Search Or Analyze</H3>
-        <P>
-          Some vendors now price the work instead of the storage. One model
-          charges nothing to ingest and bills on scan volume. Another bills on
-          the data its detection engine analyzes, with retention bundled in.
-        </P>
-        <P>
-          These models reward teams that query less often. If your analysts
-          run broad hunts all day, model the scan volume before you sign.
-        </P>
-
-        {/* ------------------------------------------------------------ 5 */}
-        <H2 id="vendor-prices">What Top SIEM Vendors Charge In 2026</H2>
-        <P>
-          Eight of the 13 SIEM vendors below show a dollar price. The other
-          five only explain how they charge, so you&apos;ll need a quote for
-          those. The last row is WhyCrew, listed for comparison: we build SIEMs
-          that you own rather than license one, so we quote a one-time build
-          fee for each project instead of a monthly or per-GB rate.
+          Ten of the 13 SIEM vendors below have a published dollar price,
+          and the other three only explain how they charge. At typical
+          volumes the most expensive published per-GB rate is about 12
+          times the cheapest ($5.95 against $0.50), which is why comparing
+          the billing meter matters more than comparing logos.
         </P>
         <DataTable
           head={[
@@ -570,63 +647,63 @@ export default function Page() {
           rows={[
             [
               "Elastic Security Serverless",
-              "Per GB ingested plus per GB retained",
-              "Essentials from $0.09/GB ingest and $0.017/GB-month retained; Complete from $0.11 and $0.019",
+              "Per GB ingested plus per GB retained, in volume tiers",
+              "Essentials $0.50 per GB for the first 1,500 GB a month, falling in steps to $0.0925 above 150,000 GB. Complete $0.60 falling to $0.111. Retention from $0.036 (Essentials) or $0.04 (Complete) per GB-month",
               "Engineering-heavy teams that build their own detections",
-              "50 GB egress free, then $0.05/GB",
+              "50 GB of egress free, then $0.05 per GB",
             ],
             [
               "Microsoft Sentinel",
               "Per GB, analytics tier plus data lake tier",
-              "$4.30/GB pay-as-you-go (East US); $296/day for 100 GB ($2.96/GB)",
+              "$4.30 per GB pay-as-you-go in East US (up to about $5.59 in West US), $296 a day for 100 GB ($2.96 per GB)",
               "Microsoft 365 and Azure shops",
-              "Data lake tier billed separately; managed only in the Defender portal after March 31, 2027",
+              "Data lake tier billed separately, managed only in the Defender portal after March 31, 2027",
             ],
             [
               "Datadog Cloud SIEM",
               "Per GB analyzed",
-              "$5/GB on annual billing; $7.50/GB on demand",
+              "$5 per GB on annual billing, $7.50 on demand",
               "Teams already on Datadog",
               "12 months of analysis and retention included",
             ],
             [
               "CrowdStrike Falcon Next-Gen SIEM",
               "Per GB of non-Falcon data",
-              "$0.00595 per MB, which is $5.95/GB",
+              "$0.00595 per MB, which is $5.95 per GB",
               "Existing Falcon endpoint customers",
               "13-month retention included",
             ],
             [
               "Blumira",
               "Per employee",
-              "$12, $16 or $21 per employee/month by edition",
+              "$12, $16 or $21 per employee a month by edition",
               "Small and mid-size businesses without a SOC",
               "Required one-time onboarding fee of $250 or $500",
             ],
             [
               "Wazuh Cloud",
               "Per active-agent tier",
-              "From $571/month for up to 100 agents",
+              "From $571 a month for up to 100 agents",
               "Budget-conscious teams with engineering time",
-              "1 month indexed, 3 months archived at that tier",
+              "1 month indexed and 3 months archived at that tier",
             ],
             [
               "Graylog",
               "Daily volume or annual consumption",
-              "Enterprise from $15,000/year; Security from $18,000/year (from 10 GB/day)",
+              "Enterprise from $15,000 a year, Security from $18,000 a year (from 10 GB a day)",
               "Teams that start from log management",
               "Paid editions start at 10 GB a day",
             ],
             [
               "Splunk",
               "Per GB/day license, workload or quote",
-              "Splunk Enterprise term license: $575 to $2,277 per GB/day a year on AWS Marketplace ($961 at 50 to 99 GB/day); Splunk Cloud by quote",
+              "Enterprise term license $575 to $2,277 per GB/day a year on AWS Marketplace ($961 at 50 to 99 GB a day). Splunk Cloud $822 to $2,049 per GB/day a year on its filed public-sector price list ($1,265 at 50 to 99 GB a day)",
               "Large, mature SOCs with high log volume",
-              "Self-managed platform license only; Enterprise Security is priced on top; the per-GB/day rate falls as volume grows",
+              "Platform license only, Enterprise Security is priced on top",
             ],
             [
               "Sumo Logic Cloud SIEM",
-              "Flex: $0 ingest, billed on scans",
+              "Flex, nothing to ingest, billed on scans",
               "No public dollar rate",
               "Cloud-native teams that search selectively",
               "Unlimited users on Flex",
@@ -634,117 +711,106 @@ export default function Page() {
             [
               "IBM QRadar SIEM",
               "EPS plus flows per minute, or per managed virtual server",
-              "Quote only",
+              "Usage model from $12,074 a year for 500 EPS and 10,000 flows per minute (AWS Marketplace). Enterprise model by quote",
               "Compliance-heavy enterprises on premises",
               "Subscription or perpetual licenses on premises",
             ],
             [
               "Rapid7 Incident Command",
               "Per asset, three tiers",
-              "Quote only",
+              "From $70.40 (Essentials) to $123.20 (Ultimate) per asset a year for 251+ assets on AWS Marketplace",
               "Mid-market teams consolidating tools",
-              "90 days of log retention, 13 months of alerts; more retention is an add-on",
+              "90 days of logs on Essentials or 180 days on Advanced and Ultimate, 13 months of alerts, more retention as an add-on",
             ],
             [
               "Google SecOps",
               "Ingestion-based subscription",
               "Quote only",
               "Enterprises with very high log volume",
-              "No public US rate",
+              "Pricing by quote",
             ],
             [
               "Exabeam (now includes LogRhythm)",
               "Per GB ingested per day",
               "Quote only",
-              "Teams focused on insider threats and user behavior analytics",
-              "LogRhythm merged into Exabeam in July 2024; its self-hosted SIEM is licensed separately",
-            ],
-            [
-              <>
-                WhyCrew (
-                <A href="/services/custom-siem-development">
-                  custom-built SIEM
-                </A>{" "}
-                you own)
-              </>,
-              "One-time fixed-price build; source code and infrastructure handed over",
-              "Quote only; a fixed price agreed before the build starts",
-              "MSSPs and teams above 500 GB a day",
-              "No per-GB license after the build; you still pay for infrastructure and the people who run it; about 12 weeks to production",
+              "Teams focused on insider threats and behavior analytics",
+              "LogRhythm merged into Exabeam in July 2024, and the self-hosted LogRhythm SIEM is sold separately",
             ],
           ]}
         />
         <P>
-          Use this table to sanity-check a quote, not to replace one. List
-          prices are a ceiling: most enterprise contracts are negotiated, and
-          multi-year or volume deals usually land lower.
+          Two figures in this table need context. Elastic advertises rates
+          as low as $0.09 per GB, but those apply only above 150,000 GB a
+          month, so a team sending 50 GB a day pays the first-tier rate of
+          $0.50 or $0.60. And because Splunk Enterprise Security is priced
+          on top of the platform, the Splunk rate above is a floor for a
+          Splunk SIEM.
         </P>
+        <P>
+          Use the table to sanity-check a quote, not to replace one. List
+          prices are a ceiling, and multi-year or volume deals usually
+          land lower.
+        </P>
+        <CtaCard
+          title="Paying Per GB For Every Client You Add?"
+          body="WhyCrew helps MSSPs build their own multi-tenant SIEM and SOC platform for a one-time project fee, then hands over full ownership. No per-GB license as your client list grows."
+        >
+          <Button href="/services/mssp-engineering-partner">Talk To An MSSP Engineer</Button>
+        </CtaCard>
 
-        {/* ------------------------------------------------------------ 6 */}
-        <H2 id="included">
-          What&apos;s Included In The Price And What Costs Extra
-        </H2>
+        <H2 id="included">What&apos;s Included In SIEM Base Pricing And What Costs Extra</H2>
         <P>
           Two SIEMs with similar headline rates can end up far apart once
-          retention, long-term storage, AI features and onboarding are added.
-          The table shows what each vendor includes in the base price and what
-          it bills separately.
+          add-ons are counted. Retention and support are the usual
+          culprits.
         </P>
         <DataTable
-          head={["Vendor", "Included in the base price", "Billed separately"]}
+          head={[
+            "Vendor",
+            "Included in the base price",
+            "Billed separately",
+          ]}
           rows={[
             [
               "Microsoft Sentinel",
-              "Analytics tier ingestion and detections; up to 5 MB per user per day free for key security logs",
-              "Data lake ingestion ($0.05/GB), processing ($0.10/GB), storage ($0.026/GB-month) and queries ($0.005/GB); advanced data insights ($0.15/compute hour); graph ($3/compute hour)",
+              "Analytics tier ingestion and detections, up to 5 MB per user per day free for key security logs, basic Azure support",
+              "Data lake ingestion ($0.05 per GB), processing ($0.10 per GB), storage ($0.026 per GB-month) and queries ($0.005 per GB), advanced data insights ($0.15 per compute hour), graph ($3 per compute hour), paid Azure support plans",
             ],
             [
               "Datadog Cloud SIEM",
-              "800+ maintained detection rules; built-in threat intelligence; 100 free AI investigations per TB analyzed (minimum 50 a month)",
+              "800+ maintained detection rules, built-in threat intelligence, 100 free AI investigations per TB analyzed (minimum 50 a month)",
               "Workflows triggered by anything other than security findings",
             ],
             [
               "Elastic Security Serverless",
               "Security analytics at your tier",
-              "Cloud posture management from $0.65/asset/month; managed LLM at $4.50 per million input tokens",
+              "Cloud posture management at $2 per asset a month for the first 100 assets, falling to $0.65 above 10,000, and AI model usage per million tokens (for example $4.50 per million input tokens for Claude 4.5 Sonnet)",
             ],
             [
               "Rapid7 Incident Command",
-              "SIEM, attack surface management and SOAR across three tiers; 90 days of logs; 13 months of alerts; Quickstart deployment in year one",
-              "Longer log retention; some features, such as ransomware prevention, are sold as add-ons",
+              "SIEM across three tiers (Essentials, Advanced, Ultimate), 90 or 180 days of logs by tier, 13 months of alerts, Quickstart deployment and training in year one",
+              "Longer log and alert retention",
             ],
           ]}
         />
-        <P>
-          Before you sign, ask every vendor the same three questions. How long
-          is data searchable at the quoted price? What does the next tier of
-          retention cost? Which detection, automation and AI features are in
-          the quote and which are add-ons? Price the tier you&apos;ll need in
-          year two, because asking for an upgrade mid-contract leaves you very
-          little room to negotiate.
-        </P>
 
-        {/* ------------------------------------------------------------ 7 */}
         <H2 id="cost-drivers">What Makes Your SIEM Bill Go Up?</H2>
         <P>
-          SIEM cost is driven by four things: how much data you ingest, how
-          long you keep it searchable, which feature tier you need and how many
-          tenants or business units you run.
+          SIEM cost is driven by five things. How much data you ingest,
+          how long you keep it searchable, which feature tier you need,
+          how many tenants you run and what happens at renewal.
         </P>
-
         <H3>How Much Log Data You Send</H3>
         <P>
-          On per-GB platforms, ingestion is usually the biggest line on the
-          bill. The noisiest sources (firewall, DNS, proxy, NetFlow, verbose
-          Windows events) tend to produce the fewest useful detections. You end
-          up paying premium rates to store data you rarely query.
+          On per-GB platforms, ingestion is usually the biggest line on
+          the bill. The noisiest sources tend to produce the fewest useful
+          detections, so you end up paying premium rates to store data you
+          rarely query.
         </P>
-
         <H3>Which Logs Cost The Most To Keep</H3>
         <P>
-          Not every log source costs the same to send, and volume rarely lines
-          up with detection value. That&apos;s why moving noisy sources to
-          cheaper storage usually saves the most.
+          Volume rarely lines up with detection value. That&apos;s why
+          moving noisy sources to cheaper storage usually saves the most.
         </P>
         <DataTable
           head={[
@@ -758,13 +824,13 @@ export default function Page() {
               "Firewall, DNS, web proxy and NetFlow",
               "Very high",
               "Low per event",
-              "Filter first; keep raw copies in a data lake or archive tier",
+              "Filter first, keep raw copies in a data lake or archive tier",
             ],
             [
               "Raw endpoint telemetry (the full EDR event stream)",
               "High",
-              "Medium; the alerts carry most of the value",
-              "Alerts in the analytics tier; raw events in a cheaper tier for hunting",
+              "Medium, the alerts carry most of the value",
+              "Alerts in the analytics tier, raw events in a cheaper tier for hunting",
             ],
             [
               "Identity sign-in and audit logs",
@@ -776,7 +842,7 @@ export default function Page() {
               "Cloud platform activity and productivity-suite audit logs",
               "Low to moderate",
               "High",
-              "Analytics tier; often free when the SIEM comes from the same vendor",
+              "Analytics tier, often free when the SIEM comes from the same vendor",
             ],
             [
               "Logs kept only for auditors",
@@ -787,209 +853,318 @@ export default function Page() {
           ]}
         />
         <P>
-          One thing to check: some SIEMs ingest a security product&apos;s
-          alerts for free but bill the raw telemetry behind those alerts at the
-          normal rate. Check exactly which data types a free allowance covers
-          before you switch on a connector.
+          Some SIEMs ingest a security product&apos;s alerts for free but
+          bill the raw telemetry behind those alerts at the normal rate.
+          Check exactly which data types a free allowance covers before
+          you switch on a connector.
         </P>
-
         <H3>How Long You Keep Logs Searchable</H3>
         <P>
-          Retention raises long-term SIEM cost because stored data compounds.
-          In month one you pay to keep one month of logs. By month 12
-          you&apos;re paying for 12. Most teams only notice it on the
-          second-year invoice.
+          Retention compounds. In month one you pay to keep one month of
+          logs, and by month 12 you&apos;re paying for 12. Most teams only
+          notice it on the second-year invoice.
         </P>
         <P>
-          Where you keep old logs matters as much as how long. On one large
-          cloud SIEM, a GB sent to a data lake tier can cost $0.15 to ingest
-          and process, against $4.30 for the analytics tier on pay-as-you-go. A
-          full year of 50 GB-a-day logs in the lake costs about $475 a month to
-          store at $0.026 per GB.
+          Where you keep old logs matters as much as how long. On
+          Microsoft Sentinel, a GB sent to the data lake tier costs $0.15
+          to ingest and process, against $4.30 for the analytics tier on
+          pay-as-you-go. A full year of 50 GB-a-day logs in the lake costs
+          about $475 a month to store at $0.026 per GB.
         </P>
-        <P>In the US, a few rules usually set the minimum:</P>
+        <P>
+          In the US, a few rules usually set the minimum.
+        </P>
         <Bullets
           items={[
-            "PCI DSS Requirement 10.5.1: at least 12 months of audit logs, with the latest three months immediately available.",
-            "OMB M-21-31 (federal agencies and contractors): 12 months in active storage plus 18 months in cold storage.",
+            "PCI DSS Requirement 10.5.1 asks for at least 12 months of audit logs, with the latest three months immediately available.",
+            "OMB M-26-14, which replaced M-21-31 in May 2026, asks federal agencies to keep logs searchable for at least six months and retrievable for at least 12.",
             "HIPAA, SOX and state laws add their own expectations, so check with your compliance team before you size retention.",
           ]}
         />
         <P>
-          Vendors handle retention very differently, which is why two quotes
-          for &quot;the same&quot; SIEM can be far apart. Included retention
-          ranges from 90 days to 13 months, depending on the vendor.
+          Included searchable retention ranges from one month (Wazuh
+          Cloud&apos;s entry tier) to 13 months (CrowdStrike) depending on
+          the vendor, which is one reason two quotes for &quot;the
+          same&quot; SIEM can be far apart.
         </P>
-
         <H3>Which Features You Need</H3>
         <P>
-          UEBA, threat intelligence, SOAR automation and AI assistants tend to
-          live in higher tiers or come as add-ons. Some vendors now bill AI
-          features per million tokens on top of ingest and retention.
+          UEBA, threat intelligence, SOAR automation and AI assistants
+          tend to live in higher tiers or come as add-ons. Some vendors
+          now bill AI features per million tokens on top of ingest and
+          retention.
         </P>
-
-        <H3>How Many Tenants You Run, And Where</H3>
+        <H3>SIEM Pricing For MSSPs</H3>
         <P>
-          If you run several business units, or you&apos;re an MSSP with
-          dozens of clients, per-workspace or per-instance pricing multiplies
-          fast, so your{" "}
-          <A href="/blog/multi-tenant-siem-architecture-mssps">
-            multi-tenant SIEM architecture
-          </A>{" "}
-          shapes the bill as much as your log volume does. Cloud SIEM gets rid
-          of hardware but adds metered storage, query and egress fees.
-          On-premises SIEM moves those costs to servers and the people who keep
-          them running.
+          Per-GB pricing hits MSSPs harder than anyone, because every new client adds log volume and pushes the provider up a pricing curve it doesn&apos;t control. Some platforms also bill per workspace or per instance, so a separate tenant for each client multiplies the fee. That&apos;s why the <A href="/blog/multi-tenant-siem-architecture-mssps">multi-tenant SIEM architecture</A> shapes an MSSP&apos;s bill as much as its log volume does.
+        </P>
+        <P>
+          Avoiding per-tenant ingestion fees usually means one of two
+          things. Either a platform priced per client or per asset instead
+          of per GB, or a multi-tenant platform the MSSP owns, where
+          adding a client adds infrastructure cost but no license fee.
+        </P>
+        <P>
+          The numbers from our own builds show the size of the gap. One MSSP&apos;s projected software bill had passed $180,000 a year when it moved to a platform it owns, and it <A href="/case-studies/siem-rent-to-owned-platform">saved $110,000 in the first year and a projected $160,000 in the second</A>. Another MSSP running more than 40 enterprise clients was paying $50,000 a month in SIEM licensing and cut that cost by 62% after the move.
+        </P>
+        <H3>What Happens At Renewal</H3>
+        <P>
+          A contract sized to today&apos;s volume renews at next
+          year&apos;s volume. Last term&apos;s overage becomes next
+          term&apos;s commitment, and on per-GB pricing the license grows
+          with your logs.
         </P>
 
-        {/* ------------------------------------------------------------ 8 */}
-        <H2 id="tco">The Full Cost Of Running A SIEM, Beyond The License</H2>
+        <H2 id="tco">SIEM Total Cost Of Ownership</H2>
         <P>
           SIEM total cost of ownership is the license plus storage,
-          deployment, integrations, detection tuning and the people who run it,
-          measured over the contract term, usually three years. For a self-run
-          SIEM, the license is often less than half of that.
+          deployment, integrations, detection tuning and the people who
+          run it, measured over the contract term, usually three years.
+          For a self-run SIEM, the license is often less than half of it.
         </P>
-        <P>As a formula:</P>
         <Formula />
-
         <H3>Why Staff Is The Biggest Cost</H3>
         <P>
-          Staff costs more than any other part of a SIEM. This is how the cost
-          of 24/7 coverage adds up, using US government pay data:
+          This is how 24/7 coverage adds up, using US government pay data.
         </P>
         <Numbered
           items={[
             "A year has 8,760 hours. A full-time analyst works roughly 1,800 productive hours once leave and training are taken out.",
-            "So keeping one seat staffed around the clock takes about five analysts.",
-            "The median US information security analyst earned $129,180 in May 2025 (BLS). Wages are about 70% of what employers pay per worker once benefits are counted (BLS Employer Costs for Employee Compensation), which puts each analyst at about $184,500 fully loaded.",
-            "Five analysts cost about $922,700 a year. That's before a SIEM engineer, a manager or the software.",
+            "Keeping one seat staffed around the clock therefore takes about five analysts.",
+            "The median US information security analyst earned $129,180 in May 2025. Wages are about 70% of what employers pay per worker once benefits are counted, which puts each analyst at about $184,500 fully loaded.",
+            "Five analysts cost about $922,700 a year, before a SIEM engineer, a manager or the software.",
           ]}
         />
         <P>
-          When a team tells us they plan to run their SIEM in-house, 24/7, with
-          two people, this is the math we walk through. Two people can cover
-          business hours well. They can&apos;t cover nights, weekends, holidays
-          and sick days too. It&apos;s the main reason managed SIEM exists.
+          When a team tells us it plans to run its SIEM in-house, 24/7,
+          with two people, this is the math we walk through. Two people
+          can cover business hours well. They can&apos;t also cover
+          nights, weekends, holidays and sick days, and that gap is the
+          main reason managed SIEM exists.
         </P>
-
-        <H3>Costs That Never Appear On The Quote</H3>
+        <H3>Costs That Never Make It Onto The Quote</H3>
         <P>
-          These line items don&apos;t appear on any vendor&apos;s pricing page,
-          but they show up in your budget within the first year. The ranges are
-          typical figures from 2025 and 2026 SIEM total-cost studies.
+          Vendor pricing pages cover the license. These lines come from
+          your own team&apos;s time and from contract terms, so the way to
+          budget them is to estimate the hours, not to hunt for a list
+          price.
         </P>
         <DataTable
-          head={["Hidden cost", "Typical range", "When it hits"]}
+          head={[
+            "Hidden cost",
+            "What drives it",
+            "How to estimate it",
+          ]}
           rows={[
             [
-              "Deployment and professional services",
-              "$15,000 to $200,000",
-              "One time, year one",
+              "Deployment and onboarding",
+              "Number of log sources and environments",
+              "Engineer weeks to connect and validate each source, at your loaded hourly rate",
             ],
             [
-              "Custom integrations and parsers",
-              "$10,000 to $50,000 per connector",
-              "Year one, then as sources change",
+              "Custom parsers",
+              "In-house apps and legacy systems with no ready connector",
+              "Sources times engineer days per parser. 15 custom sources at 3 days each is about $32,000 at an analyst's loaded rate of roughly $89 an hour",
             ],
             [
-              "Consultant time for compliance dashboards",
-              "$150 to $300 an hour",
-              "Before each audit",
+              "Detection tuning",
+              "Noise level and how often sources change",
+              "A recurring slice of an engineer's week, every week",
             ],
             [
-              "Training and certifications",
-              "$5,000 to $15,000 per admin a year",
-              "Every year",
+              "Compliance reporting",
+              "Number of audits and frameworks",
+              "Hours of dashboard and evidence work before each audit",
             ],
             [
-              "Detection tuning and content",
-              "Ongoing analyst or engineer time",
-              "Every year",
+              "Training",
+              "Number of admins and platform changes",
+              "Courses and certifications per admin each year",
             ],
             [
-              "Commercial threat intelligence feeds",
-              "Priced separately by most vendors; built into some higher tiers",
-              "Every year",
+              "Threat intelligence feeds",
+              "Feature tier",
+              "Priced separately by most vendors, built into some higher tiers",
             ],
             [
               "Overage, peak traffic and egress",
-              "Set by your contract",
-              "During incidents, audits and migrations",
+              "Contract terms",
+              "Model incidents, audits and migrations as volume spikes",
             ],
           ]}
         />
         <P>
-          The same studies found that first-year SIEM costs commonly run 40% to
-          60% over the original estimate. In our experience, integrations are
-          the usual culprit: every in-house app and legacy system needs a
-          parser, and nobody counted them during procurement.
+          Integrations are the line we see underestimated most often.
+          Every in-house app and legacy system needs a parser, and nobody
+          counts them during procurement. Count them before you ask for
+          quotes, and the year-one surprise mostly disappears.
         </P>
-
-        <H3>Why Year One Costs More Than Year Two</H3>
+        <H3>SIEM Implementation And Onboarding Cost</H3>
         <P>
-          Year one carries every one-time cost in the table above: deployment,
-          the first wave of parsers and initial tuning. Years two and three
-          drop by those amounts, but two things push the other way. Log volume
-          grows, and on per-GB pricing the license grows with it. Renewal terms
-          can add an increase on top. That&apos;s why a three-year projection
-          at +30% log growth tells you more than a year-one quote.
+          Implementation cost is mostly engineering time, so it scales
+          with the number of log sources and environments rather than the
+          vendor. These are our estimates in engineer weeks, priced at
+          about $89 an hour, the fully loaded cost of a median-paid US
+          security analyst. Outside partners bill at their own rates.
+        </P>
+        <DataTable
+          head={[
+            "Organization size",
+            "Typical scope",
+            "Engineer time",
+            "Estimated one-time cost",
+          ]}
+          rows={[
+            [
+              "Small business",
+              "10 to 20 standard sources, one environment",
+              "2 to 4 weeks",
+              "About $7,000 to $14,000",
+            ],
+            [
+              "Mid-market",
+              "30 to 60 sources, a few custom parsers, cloud and on premises",
+              "6 to 12 weeks",
+              "About $21,000 to $43,000",
+            ],
+            [
+              "Enterprise",
+              "100+ sources, many custom parsers, several business units",
+              "24 to 72 engineer weeks across a team",
+              "About $85,000 to $256,000",
+            ],
+          ]}
+        />
+        <P>
+          Cloud SIEMs cut the infrastructure work but not the source
+          onboarding, so a cloud SIEM implementation lands in the same
+          ranges for most organizations. Custom builds take longer up
+          front, and ours typically go live in about 12 weeks.
+        </P>
+        <P>
+          Moving from one SIEM to another adds three costs on top. You pay for both platforms while they run in parallel, you rebuild or translate every detection rule, and you move whatever historical logs your retention rules require. The safest way to keep these costs down is to migrate clients or business units one at a time and move the highest-volume log pipelines first, so the savings start before the old contract ends. The <A href="/blog/siem-migration-guide-zero-downtime">SIEM migration guide</A> walks through the sequence.
+        </P>
+        <H3>Three-Year Cost For One Company</H3>
+        <P>
+          A year-one quote hides two things, log growth and renewal terms.
+          This table follows the same 300-person company for three years
+          as its logs grow 30% a year, from 50 GB to 65 GB and then 84.5
+          GB a day. Analysts are held at today&apos;s fully loaded cost,
+          and one-time deployment is left out because it depends on your
+          sources.
+        </P>
+        <DataTable
+          head={[
+            "Option",
+            "Platform over 3 years",
+            "People over 3 years",
+            "3-year total",
+            "Coverage",
+          ]}
+          rows={[
+            [
+              "Low-cost per GB (Elastic Security Serverless, Complete)",
+              "$47,968",
+              "$1,107,258 (2 analysts)",
+              "About $1.16 million",
+              "Business hours",
+            ],
+            [
+              "Per employee at $16 a month",
+              "$172,800",
+              "$1,107,258 (2 analysts)",
+              "About $1.28 million",
+              "Business hours",
+            ],
+            [
+              "Cloud per GB (Microsoft Sentinel pay-as-you-go)",
+              "$313,115",
+              "$1,107,258 (2 analysts)",
+              "About $1.42 million",
+              "Business hours",
+            ],
+            [
+              "In-house 24/7 (Sentinel pay-as-you-go, 5 analysts)",
+              "$313,115",
+              "$2,768,145",
+              "About $3.08 million",
+              "24/7",
+            ],
+            [
+              "Co-managed (Sentinel pay-as-you-go, 1 analyst, provider retainer of $5,000 to $10,000 a month)",
+              "$313,115",
+              "$553,629 plus $180,000 to $360,000",
+              "About $1.05 million to $1.23 million",
+              "24/7",
+            ],
+            [
+              "Fully managed at $5,000 to $15,000 a month",
+              "Included or passed through",
+              "$180,000 to $540,000",
+              "About $180,000 to $540,000",
+              "24/7 triage",
+            ],
+          ]}
+        />
+        <P>
+          Two things stand out. The per-GB platform lines grow every year
+          with your logs, and Sentinel&apos;s platform cost rises 69%
+          between year one and year three, while the per-employee line
+          stays flat. And the co-managed row buys 24/7 coverage for less
+          than the in-house rows pay for business hours, because a
+          provider spreads its night shift across many clients. Staffing
+          24/7 yourself costs two and a half to three times as much as
+          co-managed coverage.
         </P>
 
-        {/* ------------------------------------------------------------ 9 */}
         <H2 id="worth-it">Is A SIEM Worth The Cost?</H2>
         <P>
-          For most US organizations that handle regulated data, yes, but the
-          case rests on breach exposure and compliance, not on the SIEM paying
-          for itself in a spreadsheet.
+          For most US organizations that handle regulated data, yes. The
+          case rests on breach exposure and compliance, not on the SIEM
+          paying for itself in a spreadsheet.
         </P>
         <P>
-          IBM&apos;s 2026 Cost of a Data Breach Report, released in July, put
-          the average US breach at $11.5 million and the global average at a
-          record $4.99 million, up 12% in a year. Catching an attack earlier is
-          the main thing a SIEM buys you against numbers like these.
+          The 2026 edition of the most widely cited annual breach-cost
+          study put the average US breach at $11.5 million and the global
+          average at a record $4.99 million, up 12% in a year. That figure
+          averages 602 breached organizations worldwide, and healthcare,
+          the costliest industry in the study, averaged $6.6 million
+          globally. A 200-person company won&apos;t face a $10 million
+          breach by default, and it can&apos;t justify a $500,000-a-year
+          SIEM program on that number alone.
         </P>
         <P>
-          Keep the limits of that number in mind. The report&apos;s figure is
-          an average across 602 breached organizations worldwide, and costly
-          sectors pull it up: healthcare breaches averaged $6.6 million. A
-          200-person company won&apos;t face a $10 million breach by default,
-          and it can&apos;t justify a $500,000-a-year SIEM program on that
-          number alone.
+          Compliance is the firmer argument. If a regulation already makes
+          you keep and review logs, the real decision is which pricing
+          model hurts least.
         </P>
-        <P>
-          Compliance is the firmer argument. If a regulation already makes you
-          keep and review logs, as card payments and federal contracts do, a
-          log platform isn&apos;t optional, and the real decision is which
-          pricing model hurts least.
-        </P>
-
         <H3>When You Don&apos;t Need To Pay For A SIEM Yet</H3>
         <P>
-          A SIEM is a poor buy for some small companies. If your whole business
-          runs on one productivity suite, every laptop already has endpoint
-          protection and you pay for managed detection and response, a SIEM
-          mostly repeats what you already have. Put that budget into MFA and
-          response coverage first.
+          A SIEM is a poor buy for some small companies. If your whole
+          business runs on one productivity suite, every laptop already
+          has endpoint protection and you pay for managed detection and
+          response, a SIEM mostly repeats what you already have. Put that
+          budget into MFA and response coverage first.
         </P>
-        <P>It&apos;s time to budget for one when any of these is true:</P>
+        <P>
+          It&apos;s time to budget for one when any of these is true.
+        </P>
         <Bullets
           items={[
             "You take card payments, and PCI DSS Requirement 10 expects you to review audit logs.",
+            "You handle health data, and the HIPAA Security Rule requires audit controls that record and examine system activity.",
             "You're working toward CMMC Level 2, which applies the NIST SP 800-171 audit and accountability controls.",
-            "Your cyber insurer asks how you collect and review logs centrally.",
             "You run more separate systems than any single security tool can watch.",
           ]}
         />
 
-        {/* ----------------------------------------------------------- 10 */}
         <H2 id="pricing-fit">Which Pricing Model Fits Your Company?</H2>
-        <P>
-          This table matches common buyer types to the pricing model that
-          usually suits them.
-        </P>
         <DataTable
-          head={["If you are...", "Look first at", "Why"]}
+          head={[
+            "If you are",
+            "Look first at",
+            "Why",
+          ]}
           rows={[
             [
               "A Microsoft 365 or Azure shop",
@@ -999,12 +1174,12 @@ export default function Page() {
             [
               "A small business with noisy logs and under 250 people",
               "A per-employee SIEM or managed SIEM",
-              "Per-employee pricing takes log volume off the bill; managed SIEM adds the analysts you don't have",
+              "Per-employee pricing takes log volume off the bill, and managed SIEM adds the analysts you don't have",
             ],
             [
               "An engineering-heavy team",
-              "Elastic Security Serverless",
-              "The lowest per-GB rates, if you have engineers to build detections",
+              "Elastic Security Serverless or an open-source SIEM",
+              "The lowest platform cost, if you have engineers to build and run detections",
             ],
             [
               "Already a CrowdStrike endpoint customer",
@@ -1017,47 +1192,39 @@ export default function Page() {
               "Adds SIEM to the monitoring tool your engineers already use",
             ],
             [
-              "A compliance-heavy enterprise running on premises",
+              "A compliance-heavy enterprise on premises",
               "IBM QRadar or Splunk Enterprise Security",
-              "Server-based or perpetual licensing (QRadar) and deep compliance content; budget for a quote-driven negotiation",
+              "Server-based or perpetual licensing and deep compliance content, with a quote-driven negotiation",
             ],
             [
               "An MSSP or anyone above 500 GB a day",
               "A custom-built platform you own",
-              "Per-GB licenses multiply with every tenant; at this scale, owning the platform usually wins (we build these, so weigh that)",
+              "Per-GB licenses multiply with every tenant, and at this scale owning the platform usually wins",
             ],
           ]}
         />
         <P>
-          A rule of thumb: if your log volume per employee is high (a small
-          company with heavy firewall or cloud logging), favor per-employee or
-          per-asset pricing. If it&apos;s low (a large office workforce with
-          modest infrastructure), per-GB pricing is usually cheaper.
+          A rule of thumb helps here. If your log volume per employee is
+          high, as in a small company with heavy firewall or cloud
+          logging, favor per-employee or per-asset pricing. If it&apos;s
+          low, as in a large office workforce with modest infrastructure,
+          per-GB pricing is usually cheaper.
         </P>
 
-        {/* ----------------------------------------------------------- 11 */}
-        <H2 id="managed-siem-pricing">
-          How Much Does A Managed SIEM Pricing?
-        </H2>
+        <H2 id="managed-siem-pricing">Managed SIEM Pricing</H2>
         <P>
-          A managed SIEM service usually costs $3,000 to $5,000 a month for a
-          small business and $5,000 to $15,000 a month for a mid-market
-          company. The price depends on endpoints, log volume and how much of
-          the night shift the provider covers, and the table below breaks it
-          down by company size.
+          Managed SIEM, also sold as SIEM as a service, is a service where
+          a provider runs the SIEM for you and supplies the analysts who
+          monitor and triage its alerts. It usually costs $3,000 to $5,000
+          a month for a small business and $5,000 to $15,000 a month for a
+          mid-market company, depending on endpoints, log volume and how
+          much of the night shift the provider covers.
         </P>
-        <P>
-          With a managed service you pay for the SIEM, the people watching it
-          and some level of response, and in exchange most of the staffing
-          problem described earlier goes away. For a lot of small and mid-size
-          teams, that trade is worth it.
-        </P>
-
-        <H3>Monthly Cost By Company Size</H3>
         <DataTable
           head={[
             "Organization size",
             "Endpoints",
+            "Roughly this many employees",
             "Typical monthly cost",
             "Typical annual cost",
             "Usual coverage",
@@ -1066,6 +1233,7 @@ export default function Page() {
             [
               "Small business",
               "Under 100",
+              "Under 75",
               "$3,000 to $5,000",
               "$36,000 to $60,000",
               "Often business hours",
@@ -1073,122 +1241,57 @@ export default function Page() {
             [
               "Mid-market",
               "100 to 1,000",
+              "75 to 750",
               "$5,000 to $15,000",
               "$60,000 to $180,000",
               "Usually 24/7 triage",
             ],
-            [
-              "Enterprise",
-              "1,000 to 10,000",
-              "$15,000 to $50,000+",
-              "$180,000 to $600,000+",
-              "24/7 with dedicated analysts",
-            ],
-            [
-              "Large enterprise",
-              "10,000+",
-              "$50,000 to $150,000+",
-              "$600,000 to $1.8M+",
-              "Dedicated SOC capacity",
-            ],
           ]}
         />
         <P>
-          These are WhyCrew estimates from provider rate cards and the projects
-          we see; your quote will depend on retention, response hours and how
-          many custom log sources you bring.
+          These are our estimates, in line with published figures of about
+          $5,000 to $10,000 a month for a typical managed SIEM contract.
+          Enterprise contracts are almost always quoted individually. The
+          headcount column assumes roughly 1.3 endpoints per employee, so
+          adjust it if you run many servers. Retention and the number of
+          custom log sources will move your quote too.
         </P>
-
-        <H3>Managed SIEM Vs. Building Your Own 24/7 Team</H3>
-        <P>
-          To judge a managed SIEM quote, compare it with what the same coverage
-          would cost if you built it yourself. This comparison is for one
-          mid-market company sending 50 GB of logs a day and needing
-          round-the-clock monitoring.
-        </P>
-        <DataTable
-          head={["Option", "What you pay for", "Estimated annual cost"]}
-          rows={[
-            [
-              "Run it all in-house",
-              "A cloud SIEM at a 50 GB commitment tier ($58,856) plus five analysts to cover every hour ($922,714)",
-              "About $981,600",
-            ],
-            [
-              "Hybrid (co-managed)",
-              "The same SIEM, one in-house analyst ($184,543) and a provider retainer of $5,000 to $10,000 a month for nights, weekends and tuning",
-              "About $303,400 to $423,400",
-            ],
-            [
-              "Fully managed",
-              "A provider retainer of $5,000 to $15,000 a month; check whether the SIEM license is included or passed through",
-              "About $60,000 to $180,000",
-            ],
-          ]}
-        />
-        <P>
-          These are WhyCrew estimates based on current list prices and BLS pay
-          data. The gap is mostly people: a provider spreads its night shift
-          across many clients, while an in-house team carries the whole cost
-          alone. The trade-off is control. With a fully managed service, the
-          detection rules, tuning history and sometimes the data itself live
-          with the provider, which is why exit terms matter as much as the
-          monthly price.
-        </P>
-
         <H3>How Providers Bill For Managed SIEM</H3>
         <DataTable
           head={[
             "Managed SIEM pricing model",
-            "Typical 2026 rate",
+            "Typical rate",
             "Works best for",
           ]}
           rows={[
             [
               "Per endpoint or asset",
-              "$8 to $50 per endpoint a month",
+              "$8 to $25 per endpoint a month for mainstream detection and response, up to about $45 for enterprise tiers",
               "Device-heavy environments",
             ],
             [
               "Per GB of data",
-              "$0.50 to $2.00 per GB ingested",
+              "Usually by quote, based on daily GB or events per second",
               "Low-volume, high-endpoint environments",
             ],
             [
-              "Per employee",
-              "$12 to $21 per employee a month",
+              "Per user",
+              "About $8 to $15 per user a month for SOC monitoring, and $50 to $200 for broad managed security bundles",
               "Organizations with several devices per person",
             ],
             [
               "Flat monthly retainer",
-              "$3,000 to $50,000+ a month",
+              "$5,000 to $25,000 a month for mid-market co-managed retainers",
               "Teams that want one fixed number",
             ],
-            ["Hybrid", "Per asset plus a per-GB overage", "Mixed environments"],
+            [
+              "Hybrid",
+              "Per asset plus a per-GB overage",
+              "Mixed environments",
+            ],
           ]}
         />
-
-        <H3>Paying By The Hour Or Sharing The Work</H3>
-        <P>
-          Not every team needs a provider to run everything. Co-managed SIEM
-          splits the work: you keep the platform and some of the monitoring,
-          and the provider handles tuning, detection engineering or
-          after-hours coverage.
-        </P>
-        <P>
-          Hourly rates start around $50 an hour for SIEM professional
-          services, $65 for co-managed SIEM and $140 for SIEM as a service with
-          the tool included. Hourly pricing suits a defined scope, such as
-          onboarding new log sources or cutting false positives. For
-          round-the-clock monitoring, a monthly retainer is usually cheaper.
-        </P>
-
-        <H3>Your SIEM Or Theirs: How Ownership Changes The Price</H3>
-        <P>
-          Before you compare managed SIEM quotes, find out whose SIEM
-          you&apos;d be using. It changes both the price and what happens if
-          you leave.
-        </P>
+        <H3>Your SIEM Or Theirs</H3>
         <DataTable
           head={[
             "Setup",
@@ -1203,192 +1306,123 @@ export default function Page() {
             ],
             [
               "Your SIEM, their analysts",
-              "You pay the SIEM license directly; the provider charges for monitoring and tuning",
-              "You keep the platform, the rules and the data; only the service changes",
+              "You pay the SIEM license directly, and the provider charges for monitoring and tuning",
+              "You keep the platform, the rules and the data, and only the service changes",
             ],
           ]}
         />
         <P>
-          The provider-owned option is usually the easiest to start with and
-          the hardest to leave. If you expect to grow, or you&apos;re an{" "}
-          <A href="/blog/what-is-an-mssp">MSSP</A>, price the exit before you
-          sign.
+          The three-year table above shows the cost gap between staffing 24/7 yourself and buying it. What you give up is control, and that depends on whose SIEM it is. The provider-owned option is usually the easiest to start with and the hardest to leave. If you expect to grow, or you&apos;re an <A href="/blog/what-is-an-mssp">MSSP</A>, price the exit before you sign.
         </P>
-
-        <H3>What&apos;s Usually Included, And What Usually Isn&apos;t</H3>
-        <P>
-          This is where managed SIEM quotes stop being comparable. Two
-          providers can quote the same monthly price and deliver very different
-          things, and you usually find out which one you bought during your
-          first real incident.
-        </P>
-        <P>Usually included:</P>
-        <Bullets
-          items={[
-            "SIEM license and hosting",
-            "Onboarding for standard log sources",
-            "Alert triage (business hours or 24/7)",
-            "Monthly or compliance reporting",
+        <H3>What&apos;s Usually In A Managed SIEM Quote</H3>
+        <DataTable
+          head={[
+            "Usually included",
+            "Often costs extra",
+          ]}
+          rows={[
+            [
+              "SIEM license and hosting",
+              "Custom detection rules and heavy tuning",
+            ],
+            [
+              "Onboarding for standard log sources",
+              "Incident response beyond first triage",
+            ],
+            [
+              "Alert triage, business hours or 24/7",
+              "Threat hunting",
+            ],
+            [
+              "Monthly or compliance reporting",
+              "Retention past the default window (commonly 90 days to a year)",
+            ],
+            [
+              "",
+              "Integrations for in-house or legacy apps",
+            ],
           ]}
         />
-        <P>Often costs extra:</P>
-        <Bullets
-          items={[
-            "Custom detection rules and heavy tuning",
-            "Incident response beyond the first triage",
-            "Threat hunting",
-            "Retention past the default window (commonly 90 days to a year)",
-            "Integrations for in-house or legacy apps",
-          ]}
-        />
-        <P>Get the exclusions in writing before you compare anything.</P>
         <P>
-          Also ask what happens when an alert fires at night or over a weekend.
-          Some providers only log a ticket for your team to pick up in the
-          morning. Others will isolate the device, revoke the session or
-          disable the account straight away. Cheaper 24/7 plans often stop at
-          the ticket, so get response authority and response times written
+          Also ask what happens when an alert fires at night. Some
+          providers only log a ticket for your team to pick up in the
+          morning, and others will isolate the device or disable the
+          account straight away. Cheaper 24/7 plans often stop at the
+          ticket, so get response authority and response times written
           into the contract.
         </P>
-
-        {/* ----------------------------------------------------------- 12 */}
-        <H2 id="budgeting">How To Budget For A Managed SIEM Service</H2>
-        <P>
-          To budget for managed SIEM, count your endpoints, users and daily log
-          volume, choose the coverage level you need, then multiply by each
-          provider&apos;s pricing unit and add exclusions and growth. In
-          practice, it goes like this:
-        </P>
+        <h3
+          id="budgeting"
+          className="scroll-mt-28 pt-8 text-[17px] font-semibold leading-snug text-bright"
+        >
+          How To Budget For Managed SIEM
+        </h3>
         <Numbered
           items={[
-            <>
-              <Strong>Count your billing units.</Strong> Endpoints, servers,
-              cloud workloads, employees and log sources. Measure your average
-              and peak daily log volume in GB; the peak matters more than
-              you&apos;d think.
-            </>,
-            <>
-              <Strong>Decide on coverage.</Strong> Business-hours coverage
-              (8x5) is much cheaper than 24/7, but most regulated organizations
-              can&apos;t get away with it.
-            </>,
-            <>
-              <Strong>Set retention to the longest requirement you face.</Strong>
-            </>,
-            <>
-              <Strong>Apply each provider&apos;s unit price.</Strong> For
-              example, 400 endpoints at $25 is $10,000 a month. Or 60 GB a day
-              at $1.50 per GB for 30 days is $2,700 a month.
-            </>,
-            <>
-              <Strong>Add the exclusions:</Strong> extra retention, custom
-              detections, incident response hours and onboarding.
-            </>,
-            <>
-              <Strong>Stress-test for growth.</Strong> Rerun everything at +30%
-              and +50% volume. Some pricing models hold up; others fall apart.
-            </>,
+            <><Strong>Count your billing units.</Strong> Endpoints, servers, cloud workloads, employees and log sources. Measure your average and peak daily log volume, since the peak matters more than you&apos;d think.</>,
+            <><Strong>Decide on coverage.</Strong> Business-hours coverage is much cheaper than 24/7, but most regulated organizations can&apos;t get away with it.</>,
+            <><Strong>Set retention to the longest requirement you face.</Strong></>,
+            <><Strong>Apply each provider&apos;s unit price.</Strong> For example, 400 endpoints at $25 is $10,000 a month.</>,
+            <><Strong>Add the exclusions</Strong> from the table above.</>,
+            <><Strong>Stress-test for growth.</Strong> Rerun everything at +30% and +50% volume, because some pricing models hold up and others fall apart.</>,
           ]}
         />
 
-        {/* ----------------------------------------------------------- 13 */}
         <H2 id="owning">When Owning Your SIEM Costs Less</H2>
         <P>
-          Full disclosure: building custom SIEM platforms is what we do, so
-          weigh our opinion accordingly. For most small teams, a custom build
-          is the wrong answer, and we&apos;ll tell you that on the first call.
+          We build custom SIEM platforms, so weigh our view accordingly.
+          For most small teams a custom build is the wrong answer, and
+          we&apos;ll say so on the first call.
         </P>
         <P>
-          Where it does make sense is at scale. At 500 GB a day, a cloud SIEM
-          commitment tier can cost $1,265 a day. Over three years that&apos;s
-          about $1.39 million in license fees alone. A platform you own
-          replaces that with a one-time build, quoted for your log volume and
-          tenants, and no per-GB license afterward. Both options still need
-          analysts and infrastructure, so compare those lines too. One MSSP
-          that moved off per-GB SIEM pricing to a platform it owns{" "}
-          <A href="/case-studies/siem-rent-to-owned-platform">
-            saved $270,000 over 24 months
-          </A>
-          .
+          Where it does make sense is at scale. At 500 GB a day, a cloud SIEM commitment tier can cost $1,265 a day, or about $1.39 million in license fees over three years if volume stays flat. If volume grows 30% a year at the same effective rate, those three years cost about $1.84 million. A <A href="/services/custom-siem-development">custom-built SIEM</A> you own replaces that with a one-time build, quoted for your log volume and tenants, and no per-GB license afterward.
+        </P>
+        <P>
+          Both options still need analysts and infrastructure, so compare
+          those lines too. On the platforms we&apos;ve built, most clients
+          reach breakeven within 12 to 18 months, and the gap widens every
+          year after because the cost no longer rises with data volume.
         </P>
         <CtaCard
-          label="Build with WhyCrew"
-          title="Stop Renting Your SIEM. Own The One That Replaces It."
-          body="WhyCrew engineers a SIEM around your log sources, your tenants and your compliance rules, then hands over the source code, infrastructure and documentation. Every build is quoted at a fixed price for your log volume and tenants, reaches production in about 12 weeks and carries no per-GB license afterward. Send us your daily log volume and tenant count for a fixed-price estimate."
+          title="Get A Fixed-Price Estimate For A SIEM You Own"
+          body="Tell us your daily log volume and tenant count. WhyCrew quotes a one-time build fee before any work starts, with source code and infrastructure handed over at the end."
         >
-          <Button href="/contact">Get a fixed-price estimate</Button>
-          <Button href="/services/custom-siem-development" variant="ghost">
-            How the build works
-          </Button>
+          <Button href="/services/custom-siem-development">Get A Fixed-Price Estimate</Button>
         </CtaCard>
 
-        {/* ----------------------------------------------------------- 14 */}
-        <H2 id="reduce-cost">
-          How To Lower Your SIEM Bill Without Losing Visibility
-        </H2>
+        <H2 id="reduce-cost">How To Reduce SIEM Costs Without Losing Visibility</H2>
         <P>
-          The most reliable way to reduce SIEM cost is to send less low-value
-          data to the expensive analytics tier, not to collect less data.
-          Cutting what you collect saves money but leaves blind spots, and
-          you&apos;ll only find them when an investigation needs the logs you
-          dropped. Moving what you collect to cheaper storage saves money and
-          keeps the evidence.
+          The most reliable way to reduce SIEM cost is to send less
+          low-value data to the expensive analytics tier, rather than
+          collecting less data. Cutting what you collect saves money but
+          leaves blind spots, and you only find them when an investigation
+          needs the logs you dropped.
         </P>
-        <P>These are the cost cuts we&apos;d try first, roughly in order:</P>
         <Numbered
           items={[
-            <>
-              <Strong>Filter and route data in a pipeline.</Strong> A security
-              data pipeline strips duplicate fields and noisy events before
-              they hit the SIEM, and sends the raw copy to cheap storage.
-            </>,
-            <>
-              <Strong>Tier your data.</Strong> Send each log source to the tier
-              the log table above suggests, so only data your detections read
-              pays analytics-tier rates.
-            </>,
-            <>
-              <Strong>Right-size your commitments.</Strong> Once daily volume
-              is stable, a commitment tier is the easiest saving available.
-            </>,
-            <>
-              <Strong>Match retention to the actual requirement.</Strong> Keep
-              the searchable window as short as your regulations and
-              investigations allow. Archive the rest.
-            </>,
-            <>
-              <Strong>Check detections against sources.</Strong> If no
-              detection rule or investigation ever touches a log source, ask
-              why it&apos;s in the SIEM at all.
-            </>,
-            <>
-              <Strong>Consolidate tools.</Strong> Running two or three
-              overlapping SIEM, log and XDR tools means paying twice for
-              licenses and twice for the people who manage them.
-            </>,
-            <>
-              <Strong>Negotiate properly.</Strong> Ask for multi-year rate
-              locks, a cap on renewal increases and written overage terms.
-            </>,
+            <><Strong>Filter and route data in a pipeline.</Strong> A security data pipeline strips duplicate fields and noisy events before they reach the SIEM, and sends the raw copy to cheap storage.</>,
+            <><Strong>Tier your data.</Strong> Send each log source to the tier the table above suggests, so only data your detections read pays analytics-tier rates.</>,
+            <><Strong>Right-size your commitments.</Strong> Once daily volume is stable, a commitment tier is the easiest saving available.</>,
+            <><Strong>Match retention to the actual requirement.</Strong> Keep the searchable window as short as your regulations and investigations allow, and archive the rest.</>,
+            <><Strong>Check detections against sources.</Strong> If no detection rule or investigation ever touches a log source, ask why it&apos;s in the SIEM at all.</>,
+            <><Strong>Consolidate tools.</Strong> Two or three overlapping SIEM, log and XDR tools means paying twice for licenses and twice for the people who manage them.</>,
+            <><Strong>Negotiate before you sign.</Strong> Multi-year rate locks and a cap on renewal increases are easiest to win before the contract exists.</>,
           ]}
         />
         <P>
-          One habit keeps year two from creeping up: price every new log source
-          before you connect it, because a source added after signing is billed
-          at whatever rate your contract allows.
+          At high volumes, a security data lake with detections running on
+          top can cost far less than a SIEM that keeps everything in hot
+          storage. It takes more engineering to run, so the savings are
+          only real if you have, or can hire, the people to operate it.
         </P>
+        <CtaCard
+          title="Not Sure Which Pricing Model Fits Your Log Volume?"
+          body="Bring your quotes and your daily GB numbers to a call with a WhyCrew engineer. We will show you where the bill grows over three years and which option holds up."
+        >
+          <Button href="/contact">Book A Strategy Call</Button>
+        </CtaCard>
 
-        <H3>When A Security Data Lake Costs Less</H3>
-        <P>
-          At high volumes, a security data lake with detections running on top
-          can cost far less than a traditional SIEM that keeps everything in
-          hot storage. It does take more engineering to run, though. The
-          savings are only real if you have, or can hire, the people to operate
-          it.
-        </P>
-
-        {/* ----------------------------------------------------------- 15 */}
-        <H2 id="faq">Frequently Asked Questions About SIEM Pricing</H2>
+        <H2 id="faq">FAQs</H2>
         <div className="mt-6">
           <FaqAccordion faqs={FAQS} columns={1} />
         </div>
