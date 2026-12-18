@@ -127,15 +127,15 @@ export const POSTS: BlogPost[] = [
   {
     slug: "soar-playbooks-explained",
     crumb: "SOAR Playbooks",
-    title: "What Is a SOAR Playbook in Incident Response? (With Examples)",
-    metaTitle: "Build a SOAR Playbook That Cuts Response Time",
+    title: "What Is a SOAR Playbook in Incident Response? (With 17 Examples)",
+    metaTitle: "What Is a SOAR Playbook? 17 Incident Response Examples",
     metaDescription:
-      "Most SOCs see the alert but respond too late. Learn how SOAR playbooks fix that, with 12 real examples from SOC and MSSP teams we work with.",
+      "A SOAR playbook automates incident response from alert to handoff. See 17 real examples, an approval matrix and a phishing template you can copy.",
     summary:
-      "A SOAR playbook runs a predefined response the moment an alert fires and logs every step it takes. How playbooks work, 12 step-by-step examples, which alerts to automate first, and what changes when MSSPs run them across many clients.",
+      "A SOAR playbook runs a predefined response the moment an alert fires and logs every step. How playbooks work, 17 step-by-step examples, an approval matrix for what to automate, a phishing playbook template you can copy, and what changes when MSSPs run them across many clients.",
     datePublished: "2026-10-13",
-    dateModified: "2026-10-13",
-    readTime: "18 min read",
+    dateModified: "2026-12-17",
+    readTime: "20 min read",
     topics: ["SIEM & SOAR", "AI SOC Automation", "MSSP & White-Label"],
     cluster: "Custom SIEM & SOAR Development",
   },
