@@ -323,15 +323,16 @@ export const POSTS: BlogPost[] = [
   {
     slug: "mssp-pricing",
     crumb: "MSSP Pricing",
-    title: "MSSP Pricing 2026: What Managed Security Services Cost",
-    metaTitle: "MSSP Pricing 2026: What Managed Security Services Cost",
+    title: "MSSP Pricing In 2027 And What Managed Security Services Cost",
+    metaTitle: "MSSP Pricing 2027: Cost Per User, Models & Calculator",
     metaDescription:
-      "Managed security services cost most US SMBs $2,000 to $25,000 a month in 2026. See MSSP pricing models, per-user rates, and hidden fees.",
+      "Compare 2027 MSSP pricing by company size, service level and model. See costs from $25 to $200 per user, hidden fees and a free calculator.",
     summary:
-      "Most small and mid-size US businesses pay $2,000 to $25,000 a month for managed security in 2026. A 2026 price list, cost by company size, the six pricing models, published vendor rates, what costs extra, and a free MSSP pricing calculator.",
+      "MSSP pricing runs about $25 to $200 per user a month in the US. Cost by company size, six service levels, the pricing models, real vendor rates with a worked example, hidden fees to check before you sign, and a free MSSP pricing calculator.",
     datePublished: "2026-10-21",
-    dateModified: "2026-10-21",
-    readTime: "12 min read",
+    // Content replaced in full on this date: the byline reads "Updated on".
+    dateModified: "2026-12-24",
+    readTime: "10 min read",
     topics: ["MSSP & White-Label", "Platform Ownership"],
     cluster: "Custom SIEM & SOAR Development",
   },  {
