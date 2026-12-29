@@ -77,8 +77,12 @@ export const metadata: Metadata = {
     google: GOOGLE_SITE_VERIFICATION,
     // `other` is how the Metadata API emits a name/content pair verbatim —
     // there is no first-class `bing` key, and msvalidate.01 must render with
-    // that exact name for Bing to match it.
-    other: { "msvalidate.01": BING_SITE_VERIFICATION },
+    // that exact name for Bing to match it. p:domain_verify is Pinterest's
+    // domain-ownership tag, which likewise has no first-class key.
+    other: {
+      "msvalidate.01": BING_SITE_VERIFICATION,
+      "p:domain_verify": "c5b316d9014207143bbfc6c3449a7931",
+    },
   },
 };
 

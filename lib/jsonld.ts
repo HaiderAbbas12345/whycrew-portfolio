@@ -34,7 +34,10 @@ export const organizationLd = () => ({
   // Entity disambiguation — carried over from the previous site's schema.
   // Add each new company profile (Clutch, Crunchbase, G2, YouTube, X) here
   // as it goes live.
-  sameAs: ["https://www.linkedin.com/company/whycrew"],
+  sameAs: [
+    "https://www.linkedin.com/company/whycrew",
+    "https://ca.pinterest.com/whycrew/",
+  ],
   knowsAbout: [
     "SIEM development",
     "SOAR automation",
